@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins, Playfair_Display } from "next/font/google";
+import { Poppins, Playfair_Display, Cairo } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -18,24 +18,45 @@ const playfair = Playfair_Display({
   display: "swap",
 });
 
+const cairo = Cairo({
+  variable: "--font-cairo",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Brew & Bean Co. — Freshly Roasted Coffee Haven",
-  description: "Savor the moment at our cozy coffee haven. Discover freshly roasted coffee beans, handcrafted espresso drinks, creamy milkshakes, and the perfect brews that warm your soul.",
-  keywords: ["coffee shop", "freshly roasted coffee", "espresso", "cappuccino", "mocha", "americano", "milkshakes", "coffee haven", "cozy cafe", "brew and bean"],
-  authors: [{ name: "Brew & Bean Co." }],
+  title: "Honeymoon · شهر العسل — Pure Wild Flower & Mānuka Honey",
+  description:
+    "Discover pure, raw, unheated honey curated by Honeymoon (شهر العسل). Shop Turkish Pure Wild Flower Honey (850g), Natural Raw Honey, and certified 100% Pure New Zealand KĀRE Mānuka Honey UMF 20+ & UMF 25+.",
+  keywords: [
+    "Honeymoon honey",
+    "شهر العسل",
+    "Pure Wild Flower Honey",
+    "Natural Honey",
+    "Manuka Honey",
+    "KARE Manuka",
+    "UMF 20+",
+    "UMF 25+",
+    "Turkish honey",
+    "New Zealand honey",
+    "raw honey",
+  ],
+  authors: [{ name: "Honeymoon · شهر العسل" }],
   icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
+    icon: "/images/honeymoon-logo.jpg",
   },
   openGraph: {
-    title: "Brew & Bean Co. — Freshly Roasted Coffee Haven",
-    description: "Discover irresistible brews at our cozy coffee haven.",
-    siteName: "Brew & Bean Co.",
+    title: "Honeymoon · شهر العسل — Pure Golden Honey",
+    description:
+      "Pure Wild Flower Honey from Türkiye, raw natural honey, and certified KĀRE Mānuka Honey UMF 20+ & 25+ from New Zealand.",
+    siteName: "Honeymoon · شهر العسل",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Brew & Bean Co.",
-    description: "Freshly roasted coffee, handcrafted with love.",
+    title: "Honeymoon · شهر العسل",
+    description: "Pure Wild Flower, Natural Raw & Certified Mānuka Honey.",
   },
 };
 
@@ -47,7 +68,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${poppins.variable} ${playfair.variable} antialiased bg-background text-foreground cursor-coffee`}
+        className={`${poppins.variable} ${playfair.variable} ${cairo.variable} antialiased bg-background text-foreground cursor-honey`}
       >
         {children}
         <Toaster />

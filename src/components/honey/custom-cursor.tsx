@@ -11,14 +11,13 @@ export function CustomCursor() {
   const cursorX = useMotionValue(-100)
   const cursorY = useMotionValue(-100)
 
-  const springConfig = { damping: 25, stiffness: 300, mass: 0.5 }
+  const springConfig = { damping: 26, stiffness: 320, mass: 0.45 }
   const cursorXSpring = useSpring(cursorX, springConfig)
   const cursorYSpring = useSpring(cursorY, springConfig)
 
   useEffect(() => {
     if (typeof window === 'undefined') return
-    // Disable on mobile / touch
-    if (window.matchMedia('(max-width: 768px)').matches) return
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
 
     const moveCursor = (e: MouseEvent) => {
       cursorX.set(e.clientX)
@@ -27,7 +26,7 @@ export function CustomCursor() {
 
       const target = e.target as HTMLElement
       const isInteractive =
-        target.closest('a, button, [role="button"], input, textarea, .cursor-target') !== null
+        target.closest('a, button, [role="button"], input, textarea, select') !== null
       setIsPointer(isInteractive)
     }
 
@@ -50,45 +49,37 @@ export function CustomCursor() {
 
   return (
     <>
-      {/* Outer ring */}
       <motion.div
         className="pointer-events-none fixed top-0 left-0 z-[9999] hidden md:block"
-        style={{
-          x: cursorXSpring,
-          y: cursorYSpring,
-        }}
+        style={{ x: cursorXSpring, y: cursorYSpring }}
         animate={{
           opacity: isVisible ? 1 : 0,
-          scale: isClicking ? 0.8 : isPointer ? 1.6 : 1,
+          scale: isClicking ? 0.8 : isPointer ? 1.55 : 1,
         }}
-        transition={{ duration: 0.2 }}
+        transition={{ duration: 0.18 }}
       >
         <div
-          className="rounded-full border-2 border-tan"
+          className="rounded-full border border-honey-gold/70"
           style={{
-            width: '36px',
-            height: '36px',
-            marginLeft: '-18px',
-            marginTop: '-18px',
+            width: '32px',
+            height: '32px',
+            marginLeft: '-16px',
+            marginTop: '-16px',
           }}
         />
       </motion.div>
 
-      {/* Inner dot */}
       <motion.div
         className="pointer-events-none fixed top-0 left-0 z-[9999] hidden md:block"
-        style={{
-          x: cursorX,
-          y: cursorY,
-        }}
+        style={{ x: cursorX, y: cursorY }}
         animate={{
           opacity: isVisible ? 1 : 0,
-          scale: isClicking ? 1.4 : isPointer ? 0.5 : 1,
+          scale: isClicking ? 1.45 : isPointer ? 0.5 : 1,
         }}
-        transition={{ duration: 0.15 }}
+        transition={{ duration: 0.14 }}
       >
         <div
-          className="rounded-full bg-coffee"
+          className="rounded-full bg-honey-amber"
           style={{
             width: '8px',
             height: '8px',
@@ -100,3 +91,4 @@ export function CustomCursor() {
     </>
   )
 }
+
