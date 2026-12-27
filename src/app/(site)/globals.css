@@ -1,0 +1,82 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: var(--font-alexandria), system-ui, sans-serif;
+
+  /* From the Honeymoon logo: honey yellow, orange, leaf green. */
+  --color-honey: #f9b317;
+  --color-honey-deep: #e9a003;
+  --color-amber: #a84f08;
+  --color-leaf: #1f6b2e;
+  --color-leaf-deep: #175323;
+  --color-ink: #2a1b0e;
+  --color-muted: #6b5a49;
+  --color-line: #e8dfd0;
+  --color-sand: #fbf6ec;
+  --color-sale: #b3261e;
+}
+
+@layer base {
+  body {
+    @apply bg-white text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-semibold text-balance;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-amber;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    @apply cursor-pointer;
+  }
+}
+
+@utility wrap {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+@utility section {
+  @apply py-14 lg:py-20;
+}
+
+@utility section-title {
+  @apply text-2xl sm:text-3xl;
+}
+
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-honey text-ink hover:bg-honey-deep;
+}
+
+@utility btn-whatsapp {
+  @apply btn bg-leaf text-white hover:bg-leaf-deep;
+}
+
+@utility btn-outline {
+  @apply btn border border-ink/30 hover:border-ink;
+}
+
+@utility text-link {
+  @apply text-sm font-medium underline decoration-honey decoration-2 underline-offset-4 hover:decoration-ink;
+}
+
+@utility field {
+  @apply block w-full rounded-xl border border-ink/25 bg-white px-4 py-3 text-base placeholder:text-muted/80 aria-invalid:border-sale;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

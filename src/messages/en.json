@@ -1,0 +1,107 @@
+{
+  "site": {
+    "name": "Honeymoon",
+    "description": "Sidr, wildflower and Mānuka honey in Qatar. Choose your jars and order on WhatsApp."
+  },
+  "nav": {
+    "menu": "Menu",
+    "close": "Close",
+    "home": "Home",
+    "shopAll": "Shop all",
+    "giftBoxes": "Gift boxes",
+    "search": "Search",
+    "searchPlaceholder": "Search honey",
+    "bag": "Bag",
+    "bagCount": "Bag, {count, plural, one {# item} other {# items}}",
+    "switchLanguage": "العربية",
+    "skip": "Skip to content",
+    "breadcrumb": "Breadcrumb"
+  },
+  "offer": {
+    "endsIn": "Ends in",
+    "remaining": "{days}d {hours}h {minutes}m {seconds}s"
+  },
+  "home": {
+    "categories": "Shop by category",
+    "viewAll": "View all",
+    "previous": "Previous",
+    "next": "Next",
+    "shopNow": "Shop now",
+    "quote": "Get a quote on WhatsApp",
+    "seeBoxes": "See gift boxes",
+    "clients": "Our clients",
+    "faq": "Questions"
+  },
+  "shop": {
+    "title": "Shop all",
+    "all": "All",
+    "count": "{count, plural, one {# product} other {# products}}",
+    "sort": "Sort by",
+    "sortDefault": "Recommended",
+    "sortLow": "Price: low to high",
+    "sortHigh": "Price: high to low",
+    "empty": "No products here yet.",
+    "giftBoxesText": "Ready-made boxes and pairs. For company orders, ask us for a price.",
+    "searchTitle": "Search",
+    "resultsFor": "Results for “{query}”",
+    "noResults": "Nothing found for “{query}”. Try another word or browse all honey.",
+    "searchHint": "Type a honey name, for example Sidr."
+  },
+  "product": {
+    "from": "From",
+    "was": "Was",
+    "now": "Now",
+    "off": "-{percent}%",
+    "weight": "Weight",
+    "quantity": "Quantity",
+    "decrease": "One less",
+    "increase": "One more",
+    "add": "Add to bag",
+    "added": "Added to your bag.",
+    "viewBag": "View bag",
+    "outOfStock": "Out of stock",
+    "inside": "What’s inside",
+    "more": "More honey",
+    "photo": "Photo {number}"
+  },
+  "bag": {
+    "title": "Your bag",
+    "loading": "Loading your bag…",
+    "empty": "Your bag is empty.",
+    "browse": "Shop honey",
+    "remove": "Remove {name}",
+    "removed": "Some items are no longer available and were removed.",
+    "total": "Total",
+    "details": "Your details",
+    "name": "Name",
+    "phone": "Phone number",
+    "note": "Note (optional)",
+    "notePlaceholder": "Area, gift message or anything else",
+    "submit": "Order on WhatsApp",
+    "submitting": "Preparing your order…",
+    "nameError": "Enter your name.",
+    "phoneError": "Enter a valid phone number.",
+    "pricesChanged": "Prices or stock have changed. Check the new total and order again.",
+    "failed": "Something went wrong. Please try again.",
+    "sentTitle": "Your order is ready in WhatsApp",
+    "sentText": "Press send in WhatsApp to place it. We will reply to confirm.",
+    "openAgain": "Open WhatsApp again",
+    "clear": "I’ve sent it, empty my bag"
+  },
+  "footer": {
+    "shop": "Shop",
+    "contact": "Contact",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram",
+    "chat": "Chat with us on WhatsApp"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page does not exist or was removed.",
+    "action": "Go to the shop"
+  },
+  "error": {
+    "title": "This page did not load",
+    "action": "Try again"
+  }
+}

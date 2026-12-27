@@ -1,0 +1,14 @@
+# Local development database
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: honeymoon
+      POSTGRES_PASSWORD: honeymoon
+      POSTGRES_DB: honeymoon
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+volumes:
+  postgres:

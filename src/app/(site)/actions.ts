@@ -1,0 +1,52 @@
+'use server'
+
+import { hasLocale } from 'next-intl'
+
+import { routing, type Locale } from '@/i18n/routing'
+import { cartLinesSchema, priceCart, type PricedCart } from '@/lib/cart'
+import type { CartLine } from '@/lib/cart-line'
+import { getSettings } from '@/lib/catalog'
+import { customerSchema, type CustomerField } from '@/lib/order'
+import { buildOrderMessage, whatsappUrl } from '@/lib/whatsapp'
+
+// Server actions are public endpoints, so every argument is checked here.
+const checkLocale = (locale: string): Locale =>
+  hasLocale(routing.locales, locale) ? locale : routing.defaultLocale
+
+export async function getPricedCart(lines: CartLine[], locale: Locale): Promise<PricedCart> {
+  return priceCart(cartLinesSchema.parse(lines), checkLocale(locale))
+}
+
+export type OrderResult =
+  | { status: 'ready'; url: string }
+  | { status: 'invalid'; fields: CustomerField[] }
+  | { status: 'changed' }
+
+export async function createOrder(input: {
+  lines: CartLine[]
+  locale: Locale
+  /** The total the customer saw, so a price change is never sent unnoticed. */
+  expectedTotal: number
+  customer: { name: string; phone: string; note: string }
+}): Promise<OrderResult> {
+  const locale = checkLocale(input.locale)
+  const lines = cartLinesSchema.min(1).parse(input.lines)
+
+  const customer = customerSchema.safeParse(input.customer)
+  if (!customer.success) {
+    const fields = customer.error.issues.map((issue) => issue.path[0] as CustomerField)
+    return { status: 'invalid', fields: [...new Set(fields)] }
+  }
+
+  const [cart, settings] = await Promise.all([priceCart(lines, locale), getSettings(locale)])
+  if (cart.unavailable.length > 0 || cart.total !== input.expectedTotal) {
+    return { status: 'changed' }
+  }
+
+  const message = buildOrderMessage(
+    settings.orderTemplate,
+    { ...customer.data, lines: cart.lines, total: cart.total },
+    locale,
+  )
+  return { status: 'ready', url: whatsappUrl(settings.whatsappNumber, message) }
+}
