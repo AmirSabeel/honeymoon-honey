@@ -23,6 +23,14 @@ const image: Field = {
 
 const title = text('title', 'Title', 'العنوان', true)
 
+const halves = {
+  en: 'Two square photos: the left half, then the right half. On phones they sit above each other. Avoid light photos, the text on them is white.',
+  ar: 'صورتان مربعتان: النصف الأيسر ثم النصف الأيمن. على الهاتف تظهران فوق بعضهما. تجنّب الصور الفاتحة لأن النص فوقها أبيض.',
+}
+
+/** No longer shown on the site. The field stays so nothing saved in it is lost. */
+const unused = (field: Field) => ({ ...field, admin: { hidden: true } }) as Field
+
 export const Homepage: GlobalConfig = {
   slug: 'homepage',
   label: { en: 'Homepage', ar: 'الصفحة الرئيسية' },
@@ -61,7 +69,7 @@ export const Homepage: GlobalConfig = {
           label: { en: 'Banner', ar: 'البانر' },
           fields: [
             title,
-            body(),
+            unused(body()),
             text('buttonLabel', 'Button text', 'نص الزر', true),
             {
               name: 'images',
@@ -69,15 +77,36 @@ export const Homepage: GlobalConfig = {
               relationTo: 'media',
               hasMany: true,
               maxRows: 2,
-              label: { en: 'Product photos (up to 2)', ar: 'صور المنتجات (حتى صورتين)' },
+              label: { en: 'Photos', ar: 'الصور' },
+              admin: { description: halves },
             },
             {
+              name: 'slides',
+              type: 'array',
+              label: { en: 'More slides', ar: 'شرائح إضافية' },
+              maxRows: 4,
+              fields: [
+                title,
+                {
+                  name: 'images',
+                  type: 'upload',
+                  relationTo: 'media',
+                  hasMany: true,
+                  minRows: 1,
+                  maxRows: 2,
+                  required: true,
+                  label: { en: 'Photos', ar: 'الصور' },
+                  admin: { description: halves },
+                },
+              ],
+            },
+            unused({
               name: 'trust',
               type: 'array',
               label: { en: 'Trust bar', ar: 'شريط الثقة' },
               maxRows: 6,
               fields: [text('label', 'Text', 'النص', true)],
-            },
+            }),
           ],
         },
         {
@@ -133,6 +162,8 @@ export const Homepage: GlobalConfig = {
         },
         {
           name: 'uses',
+          // Not shown on the site any more. The saved cards are kept.
+          admin: { condition: () => false },
           label: { en: 'Uses', ar: 'الاستخدامات' },
           fields: [
             title,

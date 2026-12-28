@@ -12,7 +12,7 @@ export function LanguageSwitch() {
       href={usePathname()}
       locale={other}
       lang={other}
-      className="grid h-11 place-items-center rounded-full px-3 text-sm font-medium hover:bg-sand"
+      className="grid h-11 place-items-center rounded-full px-3 font-medium transition-colors duration-250 hover:bg-current/10"
     >
       {t('switchLanguage')}
     </Link>

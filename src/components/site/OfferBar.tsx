@@ -8,10 +8,14 @@ export async function OfferBar({ locale }: { locale: Locale }) {
   const { offer } = await getHomepage(locale)
   if (!offer?.text || !isOfferActive(offer)) return null
   return (
-    <div className="bg-honey text-sm">
-      <p className="wrap flex min-h-10 flex-wrap items-center justify-center gap-x-3 py-2 text-center">
-        <span className="font-medium">{offer.text}</span>
-        {offer.endsAt && <Countdown endsAt={offer.endsAt} />}
+    <div data-offer className="bg-forest text-[0.8125rem] text-white">
+      <p className="wrap flex min-h-9 flex-wrap items-center justify-center gap-x-4 py-2 text-center">
+        <span>{offer.text}</span>
+        {offer.endsAt && (
+          <span className="text-honey">
+            <Countdown endsAt={offer.endsAt} />
+          </span>
+        )}
       </p>
     </div>
   )

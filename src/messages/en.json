@@ -10,27 +10,27 @@
     "shopAll": "Shop all",
     "giftBoxes": "Gift boxes",
     "search": "Search",
-    "searchPlaceholder": "Search honey",
     "bag": "Bag",
     "bagCount": "Bag, {count, plural, one {# item} other {# items}}",
     "switchLanguage": "العربية",
     "skip": "Skip to content",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "main": "Main",
+    "shop": "Shop"
   },
   "offer": {
     "endsIn": "Ends in",
     "remaining": "{days}d {hours}h {minutes}m {seconds}s"
   },
   "home": {
-    "categories": "Shop by category",
-    "viewAll": "View all",
-    "previous": "Previous",
-    "next": "Next",
-    "shopNow": "Shop now",
-    "quote": "Get a quote on WhatsApp",
-    "seeBoxes": "See gift boxes",
+    "categories": "Shop by collection",
+    "quote": "Request a quote",
+    "seeBoxes": "Explore gift boxes",
     "clients": "Our clients",
-    "faq": "Questions"
+    "faq": "Frequently asked questions",
+    "findHoney": "Find your <em>favourite honey</em>",
+    "allHoney": "All honey",
+    "storyLink": "Shop our honey"
   },
   "shop": {
     "title": "Shop all",
@@ -41,11 +41,15 @@
     "sortLow": "Price: low to high",
     "sortHigh": "Price: high to low",
     "empty": "No products here yet.",
-    "giftBoxesText": "Ready-made boxes and pairs. For company orders, ask us for a price.",
-    "searchTitle": "Search",
-    "resultsFor": "Results for “{query}”",
-    "noResults": "Nothing found for “{query}”. Try another word or browse all honey.",
-    "searchHint": "Type a honey name, for example Sidr."
+    "giftBoxesText": "Ready-made boxes and pairs. For company orders, ask us for a price."
+  },
+  "search": {
+    "placeholder": "Search honey",
+    "popular": "Popular",
+    "none": "Nothing found for “{query}”.",
+    "count": "{count, plural, one {# result} other {# results}}",
+    "prompt": "What are you looking for?",
+    "suggested": "You may like"
   },
   "product": {
     "from": "From",
@@ -57,18 +61,27 @@
     "decrease": "One less",
     "increase": "One more",
     "add": "Add to bag",
-    "added": "Added to your bag.",
-    "viewBag": "View bag",
+    "addItem": "Add {name} to bag",
+    "orderNote": "You order on WhatsApp. We reply to confirm it.",
     "outOfStock": "Out of stock",
     "inside": "What’s inside",
-    "more": "More honey",
-    "photo": "Photo {number}"
+    "more": "You may also like",
+    "howToEnjoy": "How to enjoy",
+    "care": "Storage and safety",
+    "delivery": "Ordering and delivery",
+    "photo": "Photo {number}",
+    "chooseWeight": "Choose a weight for {name}",
+    "fullDetails": "View full details",
+    "zoom": "Enlarge photo",
+    "details": "Product details"
   },
   "bag": {
     "title": "Your bag",
     "loading": "Loading your bag…",
     "empty": "Your bag is empty.",
     "browse": "Shop honey",
+    "checkout": "Continue to order",
+    "keepShopping": "Keep shopping",
     "remove": "Remove {name}",
     "removed": "Some items are no longer available and were removed.",
     "total": "Total",
@@ -86,14 +99,29 @@
     "sentTitle": "Your order is ready in WhatsApp",
     "sentText": "Press send in WhatsApp to place it. We will reply to confirm.",
     "openAgain": "Open WhatsApp again",
-    "clear": "I’ve sent it, empty my bag"
+    "clear": "I’ve sent it, empty my bag",
+    "whatsappNote": "WhatsApp opens with your order written out. Press send, and we reply to confirm it.",
+    "items": "{count, plural, one {# item} other {# items}}",
+    "summary": "Order summary",
+    "delivery": "Delivery"
   },
   "footer": {
     "shop": "Shop",
-    "contact": "Contact",
+    "story": "Our story",
+    "companyGifts": "Company gifts",
+    "help": "Help",
+    "howToOrder": "How to order",
+    "questions": "Questions",
+    "company": "Company",
+    "registration": "Commercial registration",
+    "address": "Address",
+    "email": "Email",
+    "prices": "All prices are in Qatari riyal (QAR).",
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",
-    "chat": "Chat with us on WhatsApp"
+    "chatShort": "Chat with us",
+    "chat": "Chat with us on WhatsApp",
+    "tagline": "Honey for <em>every table.</em>"
   },
   "notFound": {
     "title": "Page not found",
@@ -103,5 +131,9 @@
   "error": {
     "title": "This page did not load",
     "action": "Try again"
+  },
+  "carousel": {
+    "previous": "Previous",
+    "next": "Next"
   }
 }

@@ -13,6 +13,8 @@ export interface OrderLine {
 }
 
 export interface OrderDetails {
+  /** Missing when the order could not be saved. */
+  number?: string
   lines: OrderLine[]
   total: number
   name: string
@@ -21,26 +23,34 @@ export interface OrderDetails {
 }
 
 export function buildOrderMessage(template: string, order: OrderDetails, locale: Locale): string {
+  // Invisible marks that keep Arabic lines right to left, and the plus sign before the phone number.
+  const [lineMark, phoneMark] = locale === 'ar' ? ['\u200f', '\u200e'] : ['', '']
+
   const items = order.lines
     .map(
-      (line, index) =>
-        `${index + 1}. ${line.name} (${line.detail}) x ${line.quantity}: ${formatPrice(line.lineTotal, locale)}`,
+      (line) =>
+        `${lineMark}${line.quantity} × ${line.name} (${line.detail}): ${formatPrice(line.lineTotal, locale)}`,
     )
     .join('\n')
 
+  // Templates written before orders had numbers still show it, on the first line.
+  const text = template.includes('{{order}}') ? template : `{{order}}\n${template}`
+
   const values: Record<string, string> = {
+    order: order.number ?? '',
     items,
     total: formatPrice(order.total, locale),
     name: order.name,
-    phone: order.phone,
+    phone: phoneMark + order.phone,
     note: order.note ?? '',
   }
 
   return (
-    template
+    text
       .split('\n')
-      // Drop the note line entirely when the customer left it empty.
+      // Drop the whole line when there is no note or number to show.
       .filter((line) => order.note || !line.includes('{{note}}'))
+      .filter((line) => order.number || !line.includes('{{order}}'))
       .join('\n')
       // One pass, so text typed by the customer is never expanded as a placeholder.
       .replace(/\{\{(\w+)\}\}/g, (match, key: string) => values[key] ?? match)

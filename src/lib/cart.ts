@@ -89,7 +89,7 @@ export async function priceCart(lines: CartLine[], locale: Locale): Promise<Pric
     if (!bundle?.inStock) return undefined
     return {
       name: bundle.name,
-      detail: bundle.contents.map((item) => `${item.name} ${item.detail}`).join(', '),
+      detail: bundle.contents.map((item) => `${item.name} ${item.detail}`).join(locale === 'ar' ? '، ' : ', '),
       href: `/gift-boxes/${bundle.slug}`,
       photo: bundle.photos[0] ?? bundle.contents[0]?.photo,
       price: bundle.price,

@@ -5,47 +5,15 @@ import { getPayload } from 'payload'
 
 import * as content from './content'
 import type { Localized, PhotoKey } from './content'
+import { addProductDetails } from './details'
+import { pick, withRowIds } from './localize'
+import { addSamplePages } from './pages'
 
 const DEMO = process.env.SEED_DEMO === 'true'
 const DEMO_OFFER_DAYS = 14
 const FEATURED_COUNT = 4
 const IMAGES_DIR = path.resolve(process.cwd(), 'seed/images')
 const context = { skipRevalidate: true }
-
-type Lang = keyof Localized
-
-const isLocalized = (value: object): value is Localized =>
-  'en' in value && 'ar' in value && Object.keys(value).length === 2
-
-/** Replaces every { en, ar } pair with the text for one language. */
-function pick(value: unknown, lang: Lang): unknown {
-  if (Array.isArray(value)) return value.map((item) => pick(item, lang))
-  if (value && typeof value === 'object') {
-    if (isLocalized(value)) return value[lang]
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, pick(item, lang)]))
-  }
-  return value
-}
-
-/** Copies saved array row ids onto the data, so the Arabic text lands in the same rows. */
-function withRowIds(value: unknown, saved: unknown): unknown {
-  if (Array.isArray(value)) {
-    return value.map((item, index) => {
-      const row = Array.isArray(saved) ? saved[index] : undefined
-      const merged = withRowIds(item, row)
-      return merged && typeof merged === 'object' && row?.id ? { ...merged, id: row.id } : merged
-    })
-  }
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [
-        key,
-        withRowIds(item, (saved as Record<string, unknown> | undefined)?.[key]),
-      ]),
-    )
-  }
-  return value
-}
 
 const payload = await getPayload({ config })
 
@@ -141,6 +109,8 @@ for (const [index, { photo, category, variants, ...product }] of content.product
   })
 }
 
+await addProductDetails(payload)
+
 for (const { demo, items, ...bundle } of content.bundles) {
   if (demo && !DEMO) continue
   await createLocalized('bundles', {
@@ -150,7 +120,11 @@ for (const { demo, items, ...bundle } of content.bundles) {
   })
 }
 
-await updateGlobalLocalized('site-settings', content.settings)
+await updateGlobalLocalized('site-settings', {
+  ...content.settings,
+  ...(DEMO ? content.sampleSettings : {}),
+})
+if (DEMO) await addSamplePages(payload)
 await updateGlobalLocalized('homepage', {
   ...content.homepage,
   offer: {

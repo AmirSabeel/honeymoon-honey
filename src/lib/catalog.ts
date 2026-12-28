@@ -7,8 +7,9 @@ import { cache } from 'react'
 import type { Locale } from '@/i18n/routing'
 import type { Bundle, Category, Homepage, Media, Product, SiteSetting } from '@/payload-types'
 
-import { formatWeight } from './format'
+import { formatPrice, formatWeight } from './format'
 import { isOfferActive, resolvePrice, type Price } from './pricing'
+import { searchable, type SearchItem } from './search'
 
 export interface Photo {
   url: string
@@ -37,13 +38,24 @@ export interface ProductView {
   inStock: boolean
 }
 
+/** The reading parts of a product page. Kept apart so product cards stay small. */
+export interface ProductStory {
+  origin: string
+  howToEnjoy: string
+  highlights: { title: string; photo?: Photo; items: { id: string; title: string; text: string }[] }
+  about: {
+    sections: { id: string; title: string; text: string }[]
+    points: { id: string; text: string }[]
+  }
+}
+
 export interface BundleView {
   id: number
   slug: string
   name: string
   description: string
   photos: Photo[]
-  contents: { slug: string; name: string; detail: string; photo?: Photo }[]
+  contents: { slug: string; name: string; quantity: number; detail: string; photo?: Photo }[]
   price: Price
   inStock: boolean
 }
@@ -68,21 +80,22 @@ export function toPhoto(media: Media | number | null | undefined): Photo | undef
   return { url: media.url, alt: media.alt, width: media.width, height: media.height }
 }
 
-const toPhotos = (media: (Media | number)[] | null | undefined) =>
+/** An empty line starts a new paragraph. */
+export const paragraphs = (text: string) => text.split(/\n\s*\n/).filter((part) => part.trim())
+
+export const toPhotos = (media: (Media | number)[] | null | undefined) =>
   (media ?? []).map(toPhoto).filter((photo) => photo !== undefined)
 
 function toProductView(doc: Product, offerActive: boolean, locale: Locale): ProductView {
   const variants = doc.variants
-    .map(
-      (variant): VariantView => ({
-        id: variant.id!,
-        grams: variant.grams,
-        label: formatWeight(variant.grams, locale),
-        price: resolvePrice(variant, offerActive),
-        photo: toPhoto(variant.photo),
-        inStock: Boolean(doc.inStock && variant.inStock),
-      }),
-    )
+    .map((variant): VariantView => ({
+      id: variant.id!,
+      grams: variant.grams,
+      label: formatWeight(variant.grams, locale),
+      price: resolvePrice(variant, offerActive),
+      photo: toPhoto(variant.photo),
+      inStock: Boolean(doc.inStock && variant.inStock),
+    }))
     .sort((a, b) => a.grams - b.grams)
 
   return {
@@ -107,6 +120,7 @@ function toBundleView(doc: Bundle, offerActive: boolean, locale: Locale): Bundle
     return {
       slug: item.product.slug,
       name: item.product.name,
+      quantity: item.quantity,
       detail: item.quantity > 1 ? `${item.quantity} x ${weight}` : weight,
       photo: toPhotos(item.product.photos)[0],
     }
@@ -201,6 +215,35 @@ export const getProduct = cache(
     (await findProducts(locale, { slug: { equals: slug } }))[0],
 )
 
+export const getProductStory = cache(
+  async (locale: Locale, slug: string): Promise<ProductStory | undefined> => {
+    const payload = await client()
+    const { docs } = await payload.find({
+      collection: 'products',
+      locale,
+      where: { slug: { equals: slug } },
+      select: { origin: true, howToEnjoy: true, highlights: true, about: true },
+      depth: 1,
+      limit: 1,
+    })
+    const doc = docs[0]
+    if (!doc) return undefined
+    return {
+      origin: doc.origin ?? '',
+      howToEnjoy: doc.howToEnjoy ?? '',
+      highlights: {
+        title: doc.highlights?.title ?? '',
+        photo: toPhoto(doc.highlights?.image),
+        items: (doc.highlights?.items ?? []).map((item) => ({ ...item, id: item.id! })),
+      },
+      about: {
+        sections: (doc.about?.sections ?? []).map((item) => ({ ...item, id: item.id! })),
+        points: (doc.about?.points ?? []).map((item) => ({ ...item, id: item.id! })),
+      },
+    }
+  },
+)
+
 export const getBundle = cache(
   async (locale: Locale, slug: string) =>
     (await findBundles(locale, { slug: { equals: slug } }))[0],
@@ -215,16 +258,53 @@ export async function getBestSellers(locale: Locale): Promise<ProductView[]> {
   return products.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
 }
 
-export async function searchCatalog(locale: Locale, query: string) {
-  // Match both languages, so "sidr" also works on the Arabic site.
-  const where: Where = {
-    or: ['name.en', 'name.ar', 'description.en', 'description.ar'].map((field) => ({
-      [field]: { like: query },
-    })),
-  }
-  const [products, bundles] = await Promise.all([
-    findProducts(locale, where),
-    findBundles(locale, where),
+/** Everything the search box can find. It matches both languages, so "sidr" also works in Arabic. */
+export async function getSearchItems(locale: Locale, giftBoxes: string): Promise<SearchItem[]> {
+  const other: Locale = locale === 'ar' ? 'en' : 'ar'
+  const [products, bundles, otherProducts, otherBundles] = await Promise.all([
+    findProducts(locale),
+    findBundles(locale),
+    findProducts(other),
+    findBundles(other),
   ])
-  return { products, bundles }
+  const translated = new Map(
+    [...otherProducts, ...otherBundles].map((item) => [
+      item.slug,
+      `${item.name} ${'category' in item ? (item.category?.name ?? '') : ''}`,
+    ]),
+  )
+  const toItem = (
+    item: ProductView | BundleView,
+    path: string,
+    group: string,
+    price: number | undefined,
+  ): SearchItem => ({
+    href: `${path}/${item.slug}`,
+    name: item.name,
+    detail: [group, price !== undefined && formatPrice(price, locale)].filter(Boolean).join(' · '),
+    photo: item.photos[0],
+    words: searchable(`${item.name} ${group} ${translated.get(item.slug) ?? ''}`),
+  })
+  return [
+    ...products.map((product) =>
+      toItem(
+        product,
+        '/products',
+        product.category?.name ?? '',
+        Math.min(...product.variants.map((variant) => variant.price.amount)),
+      ),
+    ),
+    ...bundles.map((bundle) => toItem(bundle, '/gift-boxes', giftBoxes, bundle.price.amount)),
+  ]
 }
+
+export const getPages = cache(async (locale: Locale) => {
+  const payload = await client()
+  const { docs } = await payload.find({
+    collection: 'pages',
+    locale,
+    pagination: false,
+    sort: '_order',
+  })
+  return docs
+})

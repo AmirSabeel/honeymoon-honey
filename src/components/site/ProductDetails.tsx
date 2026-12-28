@@ -1,107 +1,68 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
-import Image from 'next/image'
 import { useState } from 'react'
 
 import type { Photo, ProductView } from '@/lib/catalog'
 
 import { AddToBag } from './AddToBag'
-import { ItemPhoto } from './ItemPhoto'
+import { Gallery } from './Gallery'
+import { InfoPanels, type Panel } from './InfoPanels'
+import { OrderNote } from './OrderNote'
 import { PriceTag } from './PriceTag'
+import { firstAvailable, WeightPicker } from './WeightPicker'
 
-export function ProductDetails({ product }: { product: ProductView }) {
-  const t = useTranslations('product')
-  const firstAvailable = product.variants.find((variant) => variant.inStock) ?? product.variants[0]
-  const [variantId, setVariantId] = useState(firstAvailable?.id)
-  const [chosenPhoto, setChosenPhoto] = useState<Photo>()
+export function ProductDetails({
+  product,
+  detailPhoto,
+  panels,
+}: {
+  product: ProductView
+  /** The honey close up, shown last in the gallery. */
+  detailPhoto?: Photo
+  panels: Panel[]
+}) {
+  const [variantId, setVariantId] = useState(firstAvailable(product.variants)?.id)
 
   const variant = product.variants.find((item) => item.id === variantId)
-  const photo = chosenPhoto ?? variant?.photo ?? product.photos[0]
-  const gallery = [
-    ...product.photos,
-    ...product.variants.flatMap((item) => item.photo ?? []),
-  ].filter((item, index, all) => all.findIndex((other) => other.url === item.url) === index)
+  // The jar in the chosen weight takes the place of the general one.
+  const photos = [
+    ...(variant?.photo ? [variant.photo, ...product.photos.slice(1)] : product.photos),
+    ...(detailPhoto ? [detailPhoto] : []),
+  ]
+
+  // The first paragraph describes the honey. The storage and safety notes after it are in a panel.
+  const [lead] = product.description.split(/\n\s*\n/)
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
-      <div>
-        <div className="rounded-2xl ring-1 ring-line">
-          <ItemPhoto
-            photos={photo ? [photo] : []}
-            sizes="(min-width: 1024px) 600px, 100vw"
-            priority
-          />
-        </div>
-        {gallery.length > 1 && (
-          <ul className="mt-4 flex flex-wrap gap-3">
-            {gallery.map((item, index) => (
-              <li key={item.url}>
-                <button
-                  type="button"
-                  aria-label={t('photo', { number: index + 1 })}
-                  aria-pressed={item.url === photo?.url}
-                  onClick={() => setChosenPhoto(item)}
-                  className="block size-20 overflow-hidden rounded-xl border border-line aria-pressed:border-2 aria-pressed:border-ink"
-                >
-                  <Image
-                    src={item.url}
-                    alt=""
-                    width={item.width}
-                    height={item.height}
-                    sizes="80px"
-                    className="size-full object-cover"
-                  />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+    <div className="product-layout">
+      <div className="lg:sticky lg:top-25 lg:self-start">
+        <Gallery key={variantId} photos={photos} />
       </div>
 
-      <div>
-        <h1 className="text-3xl sm:text-4xl">{product.name}</h1>
+      <div className="pt-7 lg:pt-2">
+        <h1 className="page-title">{product.name}</h1>
         {variant && (
-          <p className="mt-4 text-2xl" aria-live="polite">
-            <PriceTag price={variant.price} />
+          <p className="mt-3 text-xl" aria-live="polite">
+            <PriceTag price={variant.price} badge />
           </p>
         )}
-        <fieldset className="mt-7">
-          <legend className="text-sm font-medium">{t('weight')}</legend>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {product.variants.map((item) => (
-              <label
-                key={item.id}
-                className="grid h-11 min-w-20 cursor-pointer place-items-center rounded-full border border-ink/25 px-4 text-sm font-medium hover:border-ink has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-amber"
-              >
-                <input
-                  type="radio"
-                  name="weight"
-                  value={item.id}
-                  checked={item.id === variantId}
-                  onChange={() => {
-                    setVariantId(item.id)
-                    setChosenPhoto(undefined)
-                  }}
-                  className="sr-only"
-                />
-                <span className={item.inStock ? '' : 'line-through opacity-60'}>{item.label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <p className="mt-4 text-muted">{lead}</p>
+
+        <div className="mt-7 mb-6">
+          <WeightPicker variants={product.variants} value={variantId} onChange={setVariantId} />
+        </div>
+
         {variant && (
-          <div className="mt-7">
-            <AddToBag
-              key={variant.id}
-              item={{ type: 'product', id: product.id, variantId: variant.id }}
-              inStock={variant.inStock}
-            />
-          </div>
+          <AddToBag
+            key={variant.id}
+            item={{ type: 'product', id: product.id, variantId: variant.id }}
+            unitPrice={variant.price.amount}
+            inStock={variant.inStock}
+            stick
+          />
         )}
-        <p className="mt-6 max-w-prose border-t border-line pt-6 leading-loose whitespace-pre-line text-muted">
-          {product.description}
-        </p>
+        <OrderNote />
+        <InfoPanels panels={panels} />
       </div>
     </div>
   )

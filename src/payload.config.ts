@@ -11,6 +11,8 @@ import sharp from 'sharp'
 import { Bundles } from './collections/Bundles'
 import { Categories } from './collections/Categories'
 import { Media } from './collections/Media'
+import { Orders } from './collections/Orders'
+import { Pages } from './collections/Pages'
 import { Products } from './collections/Products'
 import { Users } from './collections/Users'
 import { Homepage } from './globals/Homepage'
@@ -36,7 +38,7 @@ export default buildConfig({
     },
     meta: { titleSuffix: ' | Honeymoon' },
   },
-  collections: [Products, Bundles, Categories, Media, Users],
+  collections: [Orders, Products, Bundles, Categories, Pages, Media, Users],
   globals: [Homepage, SiteSettings],
   i18n: { supportedLanguages: { ar, en }, fallbackLanguage: 'ar' },
   localization: {

@@ -1,9 +1,39 @@
 import * as migration_20261227_062939_initial from './20261227_062939_initial';
+import * as migration_20261228_062705_footer_details from './20261228_062705_footer_details';
+import * as migration_20261228_063208_help_pages from './20261228_063208_help_pages';
+import * as migration_20261228_063724_product_details from './20261228_063724_product_details';
+import * as migration_20261228_073932_hero_slides from './20261228_073932_hero_slides';
+import * as migration_20261228_092812_orders from './20261228_092812_orders';
 
 export const migrations = [
   {
     up: migration_20261227_062939_initial.up,
     down: migration_20261227_062939_initial.down,
-    name: '20261227_062939_initial'
+    name: '20261227_062939_initial',
+  },
+  {
+    up: migration_20261228_062705_footer_details.up,
+    down: migration_20261228_062705_footer_details.down,
+    name: '20261228_062705_footer_details',
+  },
+  {
+    up: migration_20261228_063208_help_pages.up,
+    down: migration_20261228_063208_help_pages.down,
+    name: '20261228_063208_help_pages',
+  },
+  {
+    up: migration_20261228_063724_product_details.up,
+    down: migration_20261228_063724_product_details.down,
+    name: '20261228_063724_product_details',
+  },
+  {
+    up: migration_20261228_073932_hero_slides.up,
+    down: migration_20261228_073932_hero_slides.down,
+    name: '20261228_073932_hero_slides',
+  },
+  {
+    up: migration_20261228_092812_orders.up,
+    down: migration_20261228_092812_orders.down,
+    name: '20261228_092812_orders'
   },
 ];

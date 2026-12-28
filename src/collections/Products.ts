@@ -1,10 +1,25 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, TextareaField, TextField } from 'payload'
 
 import { anyone, isLoggedIn } from '@/access'
 import { exportProductsCsv, importProductsCsv } from '@/endpoints/products-csv'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate'
 
 import { descriptionField, featuredField, inStockField, nameField, priceFields, slugField } from './fields'
+
+const titleField: TextField = {
+  name: 'title',
+  type: 'text',
+  label: { en: 'Title', ar: 'العنوان' },
+  localized: true,
+}
+
+const textField: TextareaField = {
+  name: 'text',
+  type: 'textarea',
+  label: { en: 'Text', ar: 'النص' },
+  required: true,
+  localized: true,
+}
 
 export const Products: CollectionConfig = {
   slug: 'products',
@@ -45,8 +60,8 @@ export const Products: CollectionConfig = {
       label: { en: 'Photos', ar: 'الصور' },
       admin: {
         description: {
-          en: 'The first photo is used on product cards.',
-          ar: 'تُستخدم الصورة الأولى في بطاقات المنتجات.',
+          en: 'Product cards show the first photo, and the second when the pointer is over the card.',
+          ar: 'تعرض بطاقات المنتجات الصورة الأولى، ثم الثانية عند تمرير المؤشر فوقها.',
         },
       },
     },
@@ -90,6 +105,120 @@ export const Products: CollectionConfig = {
           type: 'checkbox',
           label: { en: 'In stock', ar: 'متوفر' },
           defaultValue: true,
+        },
+      ],
+    },
+    {
+      name: 'origin',
+      type: 'textarea',
+      label: { en: 'Origin', ar: 'المصدر' },
+      localized: true,
+      admin: {
+        description: {
+          en: 'Opens under the buy button. Hidden when empty.',
+          ar: 'يظهر أسفل زر الشراء. يختفي إذا تُرك فارغًا.',
+        },
+      },
+    },
+    {
+      name: 'howToEnjoy',
+      type: 'textarea',
+      label: { en: 'How to enjoy', ar: 'طريقة التقديم' },
+      localized: true,
+      admin: {
+        description: {
+          en: 'Opens under the buy button. Hidden when empty.',
+          ar: 'يظهر أسفل زر الشراء. يختفي إذا تُرك فارغًا.',
+        },
+      },
+    },
+    {
+      name: 'highlights',
+      type: 'group',
+      label: { en: 'What makes it special', ar: 'ما يميزه' },
+      admin: {
+        description: {
+          en: 'The honey close up with short facts next to it. Hidden when there are no facts.',
+          ar: 'صورة مقرّبة للعسل وبجانبها حقائق قصيرة. يختفي القسم عند عدم وجود حقائق.',
+        },
+      },
+      fields: [
+        titleField,
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          label: { en: 'Photo', ar: 'الصورة' },
+          admin: {
+            description: {
+              en: 'Leave empty to use the second product photo.',
+              ar: 'اتركه فارغًا لاستخدام الصورة الثانية للمنتج.',
+            },
+          },
+        },
+        {
+          name: 'items',
+          type: 'array',
+          label: { en: 'Facts', ar: 'النقاط' },
+          labels: {
+            singular: { en: 'Fact', ar: 'نقطة' },
+            plural: { en: 'Facts', ar: 'النقاط' },
+          },
+          maxRows: 6,
+          fields: [{ ...titleField, required: true }, textField],
+        },
+      ],
+    },
+    {
+      name: 'about',
+      type: 'group',
+      label: { en: 'More about it', ar: 'المزيد عنه' },
+      admin: {
+        description: {
+          en: 'Longer reading lower on the page, such as “What is Sidr honey?”.',
+          ar: 'نص أطول أسفل الصفحة، مثل «ما هو عسل السدر؟».',
+        },
+      },
+      fields: [
+        {
+          name: 'sections',
+          type: 'array',
+          label: { en: 'Sections', ar: 'الأقسام' },
+          labels: {
+            singular: { en: 'Section', ar: 'قسم' },
+            plural: { en: 'Sections', ar: 'الأقسام' },
+          },
+          fields: [
+            { ...titleField, required: true },
+            {
+              ...textField,
+              admin: {
+                rows: 6,
+                description: {
+                  en: 'Leave an empty line between paragraphs.',
+                  ar: 'اترك سطرًا فارغًا بين الفقرات.',
+                },
+              },
+            },
+          ],
+        },
+        {
+          name: 'points',
+          type: 'array',
+          label: { en: 'Check marks', ar: 'علامات الصح' },
+          labels: {
+            singular: { en: 'Check mark', ar: 'علامة صح' },
+            plural: { en: 'Check marks', ar: 'علامات الصح' },
+          },
+          fields: [
+            {
+              name: 'text',
+              type: 'text',
+              label: { en: 'Text', ar: 'النص' },
+              required: true,
+              localized: true,
+            },
+          ],
         },
       ],
     },

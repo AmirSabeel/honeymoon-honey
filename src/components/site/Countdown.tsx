@@ -27,7 +27,7 @@ export function Countdown({ endsAt }: { endsAt: string }) {
   if (left === null) return <span className="invisible tabular-nums">00d 00h 00m 00s</span>
 
   return (
-    <span role="timer" className="font-semibold tabular-nums">
+    <span role="timer" className="tabular-nums">
       {t('endsIn')}{' '}
       {t('remaining', {
         days: String(Math.floor(left / 86400)),

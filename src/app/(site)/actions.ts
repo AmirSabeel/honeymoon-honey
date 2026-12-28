@@ -7,6 +7,7 @@ import { cartLinesSchema, priceCart, type PricedCart } from '@/lib/cart'
 import type { CartLine } from '@/lib/cart-line'
 import { getSettings } from '@/lib/catalog'
 import { customerSchema, type CustomerField } from '@/lib/order'
+import { saveOrder } from '@/lib/save-order'
 import { buildOrderMessage, whatsappUrl } from '@/lib/whatsapp'
 
 // Server actions are public endpoints, so every argument is checked here.
@@ -43,9 +44,10 @@ export async function createOrder(input: {
     return { status: 'changed' }
   }
 
+  const number = await saveOrder(cart, customer.data, locale)
   const message = buildOrderMessage(
     settings.orderTemplate,
-    { ...customer.data, lines: cart.lines, total: cart.total },
+    { ...customer.data, number, lines: cart.lines, total: cart.total },
     locale,
   )
   return { status: 'ready', url: whatsappUrl(settings.whatsappNumber, message) }

@@ -39,27 +39,24 @@ export async function Listing({
   return (
     <>
       <Breadcrumbs trail={[{ name: title, href: path }]} />
-      <div className="wrap pb-20">
-        <h1 className="text-3xl sm:text-4xl">{title}</h1>
-        {text && <p className="mt-3 max-w-2xl leading-relaxed text-muted">{text}</p>}
-        <ul className="no-scrollbar -mx-4 my-8 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0">
-          {tabs.map((tab) => {
-            const active = tab.href === path
-            return (
+      <div className="wrap pb-11 lg:pb-16">
+        <h1 className="page-title pt-2 lg:pt-6">{title}</h1>
+        {text && <p className="mt-3 max-w-xl text-muted">{text}</p>}
+        <nav aria-label={nav('shop')} className="mt-6 lg:mt-8">
+          <ul className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
+            {tabs.map((tab) => (
               <li key={tab.href} className="shrink-0">
                 <Link
                   href={tab.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={`grid h-11 place-items-center rounded-full border px-5 text-sm font-medium ${
-                    active ? 'border-ink bg-ink text-white' : 'border-line hover:border-ink'
-                  }`}
+                  aria-current={tab.href === path ? 'page' : undefined}
+                  className="pill aria-[current=page]:bg-forest-deep aria-[current=page]:text-white"
                 >
                   {tab.name}
                 </Link>
               </li>
-            )
-          })}
-        </ul>
+            ))}
+          </ul>
+        </nav>
         <SortableGrid key={path} items={items} />
       </div>
     </>

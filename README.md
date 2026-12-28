@@ -12,7 +12,9 @@ bun install
 cp .env.example .env        # then set PAYLOAD_SECRET
 docker compose up -d        # Postgres on port 5433
 bun run migrate
-bun run seed:demo           # or `bun run seed` for no demo offer or demo gift box
+bun run seed:demo           # or `bun run seed` for no demo offer, gift box or sample details
+bun run details             # adds the product page sections where they are empty
+bun run photos              # puts the files in photos/ on the site
 bun run dev
 ```
 
@@ -24,8 +26,17 @@ bun run dev
 - **Prices** come from the database when an order is made. The browser only stores product ids and quantities.
 - **Sale prices** show only while the homepage offer is on and its end date has not passed.
 - **Pages** are cached, and saving anything in the admin refreshes them.
-- **Orders** are not stored. The bag opens WhatsApp with a written message, using the number and template in the admin.
-- **Roles**: staff manage the catalog and homepage. Only the owner manages users and order settings.
+- **Orders** are saved in the admin under Orders, then the bag opens WhatsApp with a written message, using the
+  number and template in the admin. A new order is unconfirmed: the customer may not have pressed send.
+  If saving fails, WhatsApp still opens and the message has no order number.
+- **Roles**: staff manage the catalog, homepage and order status. Only the owner manages users and order settings, or deletes orders.
+
+## Photos
+
+`photos/PROMPTS.md` holds one image prompt per photo and the file names.
+Save a photo in `photos/` under one of those names, then run `bun run photos` to put it on the site.
+
+`<name>-detail` is the honey close up on a product page, for example `sidr-honey-detail.png`.
 
 ## Products CSV
 

@@ -3,11 +3,20 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
-import { ItemGrid, productCards } from '@/components/site/ItemCard'
+import { productCards } from '@/components/site/ItemCard'
+import { ItemCarousel } from '@/components/site/ItemCarousel'
 import { JsonLd } from '@/components/site/JsonLd'
 import { ProductDetails } from '@/components/site/ProductDetails'
+import { ProductHighlights } from '@/components/site/ProductHighlights'
+import { SectionHeading } from '@/components/site/SectionHeading'
 import type { Locale } from '@/i18n/routing'
-import { findProducts, getProduct } from '@/lib/catalog'
+import {
+  findProducts,
+  getProduct,
+  getProductStory,
+  getSettings,
+  paragraphs,
+} from '@/lib/catalog'
 import { absoluteUrl, pageMetadata, siteUrl } from '@/lib/seo'
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> }
@@ -35,8 +44,10 @@ export default async function ProductPage({ params }: Props) {
   const product = await getProduct(locale, slug)
   if (!product) notFound()
 
-  const [others, t] = await Promise.all([
+  const [others, settings, story, t] = await Promise.all([
     findProducts(locale, { slug: { not_equals: slug } }),
+    getSettings(locale),
+    getProductStory(locale, slug),
     getTranslations('product'),
   ])
   const sameCategory = (item: (typeof others)[number]) =>
@@ -74,15 +85,41 @@ export default async function ProductPage({ params }: Props) {
           { name: product.name, href: `/products/${slug}` },
         ]}
       />
-      <div className="wrap pb-20">
-        <ProductDetails key={product.id} product={product} />
-        {related.length > 0 && (
-          <section className="mt-20">
-            <h2 className="section-title mb-8">{t('more')}</h2>
-            <ItemGrid items={productCards(related)} />
-          </section>
-        )}
-      </div>
+      <ProductDetails
+        key={product.id}
+        product={product}
+        detailPhoto={story?.highlights.photo}
+        panels={[
+          {
+            title: t('details'),
+            lines: [
+              ...paragraphs(story?.origin ?? ''),
+              ...(story?.about.points.map((point) => point.text) ?? []),
+            ],
+          },
+          ...(story?.about.sections.map(({ title, text }) => ({
+            title,
+            lines: paragraphs(text),
+          })) ?? []),
+          { title: t('howToEnjoy'), lines: paragraphs(story?.howToEnjoy ?? '') },
+          { title: t('care'), lines: paragraphs(product.description).slice(1) },
+          { title: t('delivery'), lines: settings.deliveryNote ? [settings.deliveryNote] : [] },
+        ]}
+      />
+      {story && story.highlights.items.length > 0 && (
+        <ProductHighlights
+          {...story.highlights}
+          photo={story.highlights.photo ?? product.photos[1] ?? product.photos[0]}
+        />
+      )}
+      {related.length > 0 && (
+        <section className="section overflow-hidden">
+          <div className="wrap">
+            <SectionHeading title={t('more')} tail={1} />
+            <ItemCarousel items={productCards(related)} label={t('more')} />
+          </div>
+        </section>
+      )}
     </>
   )
 }

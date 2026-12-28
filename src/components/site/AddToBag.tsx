@@ -1,57 +1,65 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { Link } from '@/i18n/navigation'
-import { lineKey, type CartLine } from '@/lib/cart-line'
+import type { BagItem } from '@/lib/cart-line'
 import { cart } from '@/lib/cart-store'
+import { formatPrice } from '@/lib/format'
+import { bagPanel } from '@/lib/panels'
 
 import { QuantityPicker } from './QuantityPicker'
 
-type Item = { type: 'product'; id: number; variantId: string } | { type: 'bundle'; id: number }
-
-export function AddToBag({ item, inStock }: { item: Item; inStock: boolean }) {
+/**
+ * Quantity and buy button. With `stick`, phones keep it at the bottom of the screen and the footer
+ * leaves room for it.
+ */
+export function AddToBag({
+  item,
+  unitPrice,
+  inStock,
+  stick,
+  onAdded,
+}: {
+  item: BagItem
+  unitPrice: number
+  inStock: boolean
+  stick?: boolean
+  onAdded?: () => void
+}) {
   const t = useTranslations('product')
+  const locale = useLocale()
   const [quantity, setQuantity] = useState(1)
-  const [addedKey, setAddedKey] = useState<string>()
-  const line: CartLine = { ...item, quantity }
-  const added = addedKey === lineKey(line)
-
-  if (!inStock) {
-    return (
-      <button type="button" disabled className="btn-primary">
-        {t('outOfStock')}
-      </button>
-    )
-  }
 
   return (
-    <div>
-      <div className="flex flex-wrap gap-3">
-        <QuantityPicker value={quantity} onChange={setQuantity} />
-        <button
-          type="button"
-          onClick={() => {
-            cart.add(line)
-            setQuantity(1)
-            setAddedKey(lineKey(line))
-          }}
-          className="btn-primary min-w-48 flex-1 sm:flex-none"
-        >
-          {t('add')}
-        </button>
-      </div>
-      <p role="status" className="mt-4 min-h-6 text-sm">
-        {added && (
-          <>
-            {t('added')}{' '}
-            <Link href="/bag" className="text-link">
-              {t('viewBag')}
-            </Link>
-          </>
+    <div
+      data-buy-bar={stick || undefined}
+      className={`flex gap-2 ${
+        stick
+          ? 'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:border-t max-lg:border-line max-lg:bg-white max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))]'
+          : ''
+      }`}
+    >
+      {inStock && <QuantityPicker value={quantity} onChange={setQuantity} />}
+      <button
+        type="button"
+        disabled={!inStock}
+        onClick={() => {
+          cart.add({ ...item, quantity })
+          setQuantity(1)
+          onAdded?.()
+          bagPanel.open()
+        }}
+        className="btn-primary min-w-0 flex-1 px-3 whitespace-nowrap"
+      >
+        {inStock ? t('add') : t('outOfStock')}
+        {inStock && (
+          <span className="flex items-center gap-2.5 max-[23rem]:hidden">
+            <span aria-hidden className="h-4 w-px bg-current opacity-30" />
+            {formatPrice(unitPrice * quantity, locale)}
+          </span>
         )}
-      </p>
+      </button>
     </div>
   )
 }

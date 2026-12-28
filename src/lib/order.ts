@@ -16,4 +16,5 @@ export const customerSchema = z.object({
   note: z.string().max(500).transform(singleLine),
 })
 
+export type Customer = z.output<typeof customerSchema>
 export type CustomerField = keyof z.input<typeof customerSchema>

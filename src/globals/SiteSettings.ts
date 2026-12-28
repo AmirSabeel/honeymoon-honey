@@ -35,8 +35,8 @@ export const SiteSettings: GlobalConfig = {
       admin: {
         rows: 12,
         description: {
-          en: 'Keep {{items}}, {{total}}, {{name}} and {{phone}}. {{note}} is optional.',
-          ar: 'أبقِ على {{items}} و{{total}} و{{name}} و{{phone}}. {{note}} اختياري.',
+          en: 'Keep {{items}}, {{total}}, {{name}} and {{phone}}. {{order}} (order number) and {{note}} are optional.',
+          ar: 'أبقِ على {{items}} و{{total}} و{{name}} و{{phone}}. {{order}} (رقم الطلب) و{{note}} اختياريان.',
         },
       },
       validate: (value: unknown) => {
@@ -66,6 +66,23 @@ export const SiteSettings: GlobalConfig = {
         !value ||
         /^https:\/\/(www\.)?instagram\.com\/[\w.]+\/?$/.test(String(value)) ||
         'Example: https://www.instagram.com/yourshop',
+    },
+    {
+      name: 'companyName',
+      type: 'text',
+      label: { en: 'Registered company name', ar: 'اسم الشركة المسجّل' },
+      localized: true,
+      admin: {
+        description: {
+          en: 'Shown at the bottom of every page. Leave empty to hide it.',
+          ar: 'يظهر أسفل كل صفحة. اتركه فارغًا لإخفائه.',
+        },
+      },
+    },
+    {
+      name: 'commercialRegistration',
+      type: 'text',
+      label: { en: 'Commercial registration (CR) number', ar: 'رقم السجل التجاري' },
     },
     { name: 'address', type: 'text', label: { en: 'Address', ar: 'العنوان' }, localized: true },
   ],

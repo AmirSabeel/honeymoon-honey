@@ -1,21 +1,46 @@
 import type { Metadata, Viewport } from 'next'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { Alexandria } from 'next/font/google'
+import { El_Messiri, Geist, IBM_Plex_Sans_Arabic, Instrument_Serif } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
 import '../globals.css'
+import { BagDrawer } from '@/components/site/BagDrawer'
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
 import { OfferBar } from '@/components/site/OfferBar'
+import { QuickView } from '@/components/site/QuickView'
 import { WhatsAppButton } from '@/components/site/WhatsAppButton'
 import { routing } from '@/i18n/routing'
+import { getSettings } from '@/lib/catalog'
 import { siteUrl } from '@/lib/seo'
 
-const alexandria = Alexandria({
-  subsets: ['latin', 'arabic'],
-  variable: '--font-alexandria',
+// Latin letters use Instrument Serif and Geist. Neither has Arabic letters, so each has an Arabic partner.
+// The generated fallbacks are off: they would catch Arabic letters before the partner does.
+const instrument = Instrument_Serif({
+  weight: '400',
+  style: ['normal', 'italic'],
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-instrument',
+  display: 'swap',
+  adjustFontFallback: false,
+})
+const geist = Geist({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-geist',
+  display: 'swap',
+  adjustFontFallback: false,
+})
+const messiri = El_Messiri({
+  subsets: ['arabic'],
+  variable: '--font-messiri',
+  display: 'swap',
+})
+const plex = IBM_Plex_Sans_Arabic({
+  weight: ['400', '500', '600'],
+  subsets: ['arabic'],
+  variable: '--font-plex',
   display: 'swap',
 })
 
@@ -25,7 +50,7 @@ export const revalidate = 300
 // Nothing is built ahead of time, so a build does not need the database.
 export const generateStaticParams = () => []
 
-export const viewport: Viewport = { themeColor: '#f9b317' }
+export const viewport: Viewport = { themeColor: '#0d251e' }
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -44,10 +69,14 @@ export default async function SiteLayout({ children, params }: Props & { childre
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
   setRequestLocale(locale)
-  const t = await getTranslations('nav')
+  const [t, settings] = await Promise.all([getTranslations('nav'), getSettings(locale)])
 
   return (
-    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className={alexandria.variable}>
+    <html
+      lang={locale}
+      dir={locale === 'ar' ? 'rtl' : 'ltr'}
+      className={`${instrument.variable} ${geist.variable} ${messiri.variable} ${plex.variable}`}
+    >
       <body className="flex min-h-dvh flex-col font-sans">
         <NextIntlClientProvider>
           <a
@@ -63,6 +92,8 @@ export default async function SiteLayout({ children, params }: Props & { childre
           </main>
           <Footer locale={locale} />
           <WhatsAppButton locale={locale} />
+          <QuickView />
+          <BagDrawer deliveryNote={settings.deliveryNote} />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -36,9 +36,11 @@ export function pageMetadata(options: {
       locale: locale === 'ar' ? 'ar_QA' : 'en_QA',
       ...(title ? { title } : {}),
       ...(description ? { description } : {}),
-      ...(photo
-        ? { images: [{ url: photo.url, width: photo.width, height: photo.height, alt: photo.alt }] }
-        : {}),
+      images: [
+        photo
+          ? { url: photo.url, width: photo.width, height: photo.height, alt: photo.alt }
+          : { url: '/icon.png', width: 512, height: 512 },
+      ],
     },
   }
 }

@@ -51,3 +51,7 @@ function isCartLine(value: unknown): value is CartLine {
     (line.type === 'bundle' || (line.type === 'product' && typeof line.variantId === 'string'))
   )
 }
+
+export type BagItem =
+  | { type: 'product'; id: number; variantId: string }
+  | { type: 'bundle'; id: number }

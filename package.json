@@ -19,6 +19,8 @@
     "migrate": "payload migrate",
     "migrate:create": "payload migrate:create",
     "seed": "payload run src/seed/index.ts",
+    "details": "payload run src/seed/add-details.ts",
+    "photos": "payload run src/seed/photos.ts",
     "seed:demo": "cross-env SEED_DEMO=true payload run src/seed/index.ts"
   },
   "dependencies": {

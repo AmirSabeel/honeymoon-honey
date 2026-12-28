@@ -67,9 +67,11 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    orders: Order;
     products: Product;
     bundles: Bundle;
     categories: Category;
+    pages: Page;
     media: Media;
     users: User;
     'payload-kv': PayloadKv;
@@ -79,9 +81,11 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    orders: OrdersSelect<false> | OrdersSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     bundles: BundlesSelect<false> | BundlesSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -130,6 +134,37 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * An order is saved when the customer opens WhatsApp. "New" means it is not confirmed yet, and the customer may not have pressed send.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: number;
+  status: 'new' | 'confirmed' | 'delivered' | 'cancelled';
+  /**
+   * The customer never sees this.
+   */
+  staffNote?: string | null;
+  number?: string | null;
+  name: string;
+  phone: string;
+  note?: string | null;
+  items: {
+    name: string;
+    detail?: string | null;
+    quantity: number;
+    unitPrice: number;
+    lineTotal: number;
+    id?: string | null;
+  }[];
+  total: number;
+  language: 'en' | 'ar';
+  fingerprint: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "products".
  */
@@ -140,7 +175,7 @@ export interface Product {
   description?: string | null;
   category: number | Category;
   /**
-   * The first photo is used on product cards.
+   * Product cards show the first photo, and the second when the pointer is over the card.
    */
   photos?: (number | Media)[] | null;
   variants: {
@@ -154,6 +189,52 @@ export interface Product {
     inStock?: boolean | null;
     id?: string | null;
   }[];
+  /**
+   * Opens under the buy button. Hidden when empty.
+   */
+  origin?: string | null;
+  /**
+   * Opens under the buy button. Hidden when empty.
+   */
+  howToEnjoy?: string | null;
+  /**
+   * The honey close up with short facts next to it. Hidden when there are no facts.
+   */
+  highlights?: {
+    title?: string | null;
+    /**
+     * Leave empty to use the second product photo.
+     */
+    image?: (number | null) | Media;
+    items?:
+      | {
+          title: string;
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
+   * Longer reading lower on the page, such as “What is Sidr honey?”.
+   */
+  about?: {
+    sections?:
+      | {
+          title: string;
+          /**
+           * Leave an empty line between paragraphs.
+           */
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    points?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   /**
    * Lowercase English letters, numbers and hyphens. Filled from the English name if left empty.
    */
@@ -244,6 +325,25 @@ export interface Bundle {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  _order?: string | null;
+  name: string;
+  /**
+   * Leave an empty line between paragraphs.
+   */
+  text: string;
+  /**
+   * Lowercase English letters, numbers and hyphens. Filled from the English name if left empty.
+   */
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -295,6 +395,10 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'orders';
+        value: number | Order;
+      } | null)
+    | ({
         relationTo: 'products';
         value: number | Product;
       } | null)
@@ -305,6 +409,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'categories';
         value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
       } | null)
     | ({
         relationTo: 'media';
@@ -358,6 +466,33 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  status?: T;
+  staffNote?: T;
+  number?: T;
+  name?: T;
+  phone?: T;
+  note?: T;
+  items?:
+    | T
+    | {
+        name?: T;
+        detail?: T;
+        quantity?: T;
+        unitPrice?: T;
+        lineTotal?: T;
+        id?: T;
+      };
+  total?: T;
+  language?: T;
+  fingerprint?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "products_select".
  */
 export interface ProductsSelect<T extends boolean = true> {
@@ -375,6 +510,38 @@ export interface ProductsSelect<T extends boolean = true> {
         photo?: T;
         inStock?: T;
         id?: T;
+      };
+  origin?: T;
+  howToEnjoy?: T;
+  highlights?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              id?: T;
+            };
+      };
+  about?:
+    | T
+    | {
+        sections?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              id?: T;
+            };
+        points?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
       };
   slug?: T;
   inStock?: T;
@@ -416,6 +583,18 @@ export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
   description?: T;
   image?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  text?: T;
   slug?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -532,7 +711,20 @@ export interface Homepage {
     title: string;
     text?: string | null;
     buttonLabel: string;
+    /**
+     * Two square photos: the left half, then the right half. On phones they sit above each other. Avoid light photos, the text on them is white.
+     */
     images?: (number | Media)[] | null;
+    slides?:
+      | {
+          title: string;
+          /**
+           * Two square photos: the left half, then the right half. On phones they sit above each other. Avoid light photos, the text on them is white.
+           */
+          images: (number | Media)[];
+          id?: string | null;
+        }[]
+      | null;
     trust?:
       | {
           label: string;
@@ -558,7 +750,7 @@ export interface Homepage {
         }[]
       | null;
   };
-  uses: {
+  uses?: {
     title: string;
     cards?:
       | {
@@ -625,13 +817,18 @@ export interface SiteSetting {
    */
   whatsappNumber: string;
   /**
-   * Keep {{items}}, {{total}}, {{name}} and {{phone}}. {{note}} is optional.
+   * Keep {{items}}, {{total}}, {{name}} and {{phone}}. {{order}} (order number) and {{note}} are optional.
    */
   orderTemplate: string;
   quoteMessage: string;
   deliveryNote?: string | null;
   email?: string | null;
   instagramUrl?: string | null;
+  /**
+   * Shown at the bottom of every page. Leave empty to hide it.
+   */
+  companyName?: string | null;
+  commercialRegistration?: string | null;
   address?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -655,6 +852,13 @@ export interface HomepageSelect<T extends boolean = true> {
         text?: T;
         buttonLabel?: T;
         images?: T;
+        slides?:
+          | T
+          | {
+              title?: T;
+              images?: T;
+              id?: T;
+            };
         trust?:
           | T
           | {
@@ -742,6 +946,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   deliveryNote?: T;
   email?: T;
   instagramUrl?: T;
+  companyName?: T;
+  commercialRegistration?: T;
   address?: T;
   updatedAt?: T;
   createdAt?: T;

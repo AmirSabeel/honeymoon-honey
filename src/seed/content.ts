@@ -164,7 +164,6 @@ export const homepage = {
     trust: [
       { label: t('Delivery in Qatar', 'توصيل داخل قطر') },
       { label: t('Order on WhatsApp', 'الطلب عبر واتساب') },
-      { label: t('Jars from 130g to 1kg', 'برطمانات من 130 جم إلى 1 كجم') },
       { label: t('Gift boxes for companies', 'صناديق هدايا للشركات') },
     ],
   },
@@ -181,8 +180,8 @@ export const homepage = {
   story: {
     title: t('Shahr Al Asal means honeymoon', 'شهر العسل من قطر'),
     text: t(
-      'We are a honey shop in Qatar. We sell Sidr, wildflower and natural honey under our own label, next to KĀRE Mānuka from New Zealand.\n\nEach one comes in more than one size where we can, so you can try a small jar before you buy the big one.',
-      'نحن متجر عسل في قطر. نقدم عسل السدر والأزهار البرية والعسل الطبيعي بعلامتنا، إلى جانب عسل مانوكا كاري من نيوزيلندا.\n\nنوفر أكثر من حجم كلما أمكن، لتجرب البرطمان الصغير قبل شراء الكبير.',
+      'We are a honey shop in Qatar. We sell Sidr, wildflower and natural honey under our own label, next to KĀRE Mānuka from New Zealand.',
+      'نحن متجر عسل في قطر. نقدم عسل السدر والأزهار البرية والعسل الطبيعي بعلامتنا، إلى جانب عسل مانوكا كاري من نيوزيلندا.',
     ),
   },
   corporate: {
@@ -236,15 +235,15 @@ export const uses = {
 }
 
 export const settings = {
-  // Printed on the client's Sidr jar label.
-  whatsappNumber: '97452844911',
+  whatsappNumber: '919605655712',
+  // WhatsApp shows text between asterisks in bold.
   orderTemplate: t(
-    'Hello Honeymoon, I would like to order:\n\n{{items}}\n\nTotal: {{total}}\n\nName: {{name}}\nPhone: {{phone}}\nNote: {{note}}',
-    'مرحبًا شهر العسل، أود طلب:\n\n{{items}}\n\nالإجمالي: {{total}}\n\nالاسم: {{name}}\nالهاتف: {{phone}}\nملاحظة: {{note}}',
+    '*New order for Honeymoon*\nOrder number: {{order}}\n\n{{items}}\n\n*Total: {{total}}*\n\nName: {{name}}\nPhone: {{phone}}\nNote: {{note}}\n\nPlease confirm my order and delivery time.',
+    '*طلب جديد من شهر العسل*\nرقم الطلب: {{order}}\n\n{{items}}\n\n*الإجمالي: {{total}}*\n\nالاسم: {{name}}\nالهاتف: {{phone}}\nملاحظة: {{note}}\n\nيرجى تأكيد الطلب وموعد التوصيل.',
   ),
   quoteMessage: t(
-    'Hello Honeymoon, I would like a price for company gifts.\n\nCompany:\nNumber of boxes:\nDate needed:',
-    'مرحبًا شهر العسل، أود عرض سعر لهدايا الشركات.\n\nالشركة:\nعدد الصناديق:\nالتاريخ المطلوب:',
+    '*Company gift request*\n\nCompany:\nNumber of boxes:\nDate needed:\n\nPlease send me your prices.',
+    '*طلب هدايا للشركات*\n\nالشركة:\nعدد الصناديق:\nالتاريخ المطلوب:\n\nيرجى إرسال الأسعار.',
   ),
   deliveryNote: t(
     'Delivery time and any charge are confirmed on WhatsApp.',
@@ -254,3 +253,56 @@ export const settings = {
 }
 
 export const demoOffer = t('New Year offer on selected jars', 'عرض العام الجديد على برطمانات مختارة')
+
+/** Stand-ins for the owner's real details. Only the demo seed adds them. */
+export const sampleSettings = {
+  companyName: t('Sample Company W.L.L.', 'شركة تجريبية ذ.م.م.'),
+  commercialRegistration: 'SAMPLE-000000',
+  email: 'sample@example.com',
+  address: t('Sample Street 1, Doha, Qatar', 'شارع تجريبي 1، الدوحة، قطر'),
+}
+
+const SAMPLE_NOTE = t('Sample text. Replace it before launch.', 'نص تجريبي. استبدله قبل الإطلاق.')
+
+export const samplePages = [
+  {
+    slug: 'contact',
+    name: t('Contact', 'تواصل معنا'),
+    text: t(
+      `${SAMPLE_NOTE.en}\n\nThe quickest way to reach us is WhatsApp. The number is at the bottom of every page.\n\nSample hours: Saturday to Thursday, 9 am to 9 pm. Friday, 2 pm to 9 pm.`,
+      `${SAMPLE_NOTE.ar}\n\nأسرع طريقة للتواصل معنا هي واتساب. الرقم موجود أسفل كل صفحة.\n\nأوقات تجريبية: السبت إلى الخميس من 9 صباحًا إلى 9 مساءً، والجمعة من 2 ظهرًا إلى 9 مساءً.`,
+    ),
+  },
+  {
+    slug: 'delivery',
+    name: t('Delivery', 'التوصيل'),
+    text: t(
+      `${SAMPLE_NOTE.en}\n\nWe deliver in Qatar only.\n\nSample time: 1 to 2 days after we confirm your order.\n\nSample charge: QAR 20. Free for orders over QAR 200.`,
+      `${SAMPLE_NOTE.ar}\n\nنوصل داخل قطر فقط.\n\nمدة تجريبية: من يوم إلى يومين بعد تأكيد الطلب.\n\nرسوم تجريبية: 20 ريالًا. مجانًا للطلبات فوق 200 ريال.`,
+    ),
+  },
+  {
+    slug: 'returns',
+    name: t('Returns and refunds', 'الإرجاع والاسترداد'),
+    text: t(
+      `${SAMPLE_NOTE.en}\n\nIf a jar arrives broken or is not what you ordered, send us a photo on WhatsApp within 2 days. We will replace it or return your money.\n\nHoney is food, so we cannot take back a jar once its seal is open.`,
+      `${SAMPLE_NOTE.ar}\n\nإذا وصل البرطمان مكسورًا أو مختلفًا عن طلبك، أرسل لنا صورة عبر واتساب خلال يومين. سنستبدله أو نعيد لك المبلغ.\n\nالعسل منتج غذائي، لذلك لا يمكننا استرجاع برطمان بعد فتح غطائه المختوم.`,
+    ),
+  },
+  {
+    slug: 'terms',
+    name: t('Terms and conditions', 'الشروط والأحكام'),
+    text: t(
+      `${SAMPLE_NOTE.en}\n\nYour order is placed when you send it on WhatsApp and we confirm it.\n\nPrices are in Qatari riyal. Offers end on the date shown.\n\nIf a jar is out of stock, we tell you before you pay.`,
+      `${SAMPLE_NOTE.ar}\n\nيُعد الطلب مؤكدًا بعد إرساله عبر واتساب وردّنا بالتأكيد.\n\nالأسعار بالريال القطري. تنتهي العروض في التاريخ المعروض.\n\nإذا لم يتوفر أحد المنتجات فسنخبرك قبل الدفع.`,
+    ),
+  },
+  {
+    slug: 'privacy',
+    name: t('Privacy policy', 'سياسة الخصوصية'),
+    text: t(
+      `${SAMPLE_NOTE.en}\n\nWe use your name, phone number and note only to prepare and deliver your order.\n\nYour bag is saved in your own browser. When you place an order, we save it with these details, and you send it to us on WhatsApp.\n\nTo have your details deleted, message us on WhatsApp.`,
+      `${SAMPLE_NOTE.ar}\n\nنستخدم اسمك ورقم هاتفك وملاحظتك لتجهيز طلبك وتوصيله فقط.\n\nتُحفظ سلتك في متصفحك. وعند الطلب نحفظ طلبك مع هذه البيانات، ثم ترسله إلينا عبر واتساب.\n\nلحذف بياناتك، راسلنا عبر واتساب.`,
+    ),
+  },
+]

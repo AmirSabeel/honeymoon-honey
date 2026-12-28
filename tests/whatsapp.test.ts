@@ -17,27 +17,44 @@ describe('buildOrderMessage', () => {
   it('lists items, weights, quantities, total and contact details', () => {
     expect(buildOrderMessage(settings.orderTemplate.en, order, 'en')).toBe(
       [
-        'Hello Honeymoon, I would like to order:',
+        '*New order for Honeymoon*',
         '',
-        '1. Sidr Honey (500g) x 2: QAR\u00a0310',
-        '2. Honey Trio Box (250g) x 1: QAR\u00a01,150',
+        '2 × Sidr Honey (500g): QAR\u00a0310',
+        '1 × Honey Trio Box (250g): QAR\u00a01,150',
         '',
-        'Total: QAR\u00a01,460',
+        '*Total: QAR\u00a01,460*',
         '',
         'Name: Aisha',
         'Phone: 55551234',
+        '',
+        'Please confirm my order and delivery time.',
       ].join('\n'),
     )
   })
 
-  it('uses Arabic currency in the Arabic message', () => {
-    expect(buildOrderMessage(settings.orderTemplate.ar, order, 'ar')).toContain('1,460\u00a0ر.ق')
+  it('uses Arabic currency and keeps the text direction in the Arabic message', () => {
+    const message = buildOrderMessage(
+      settings.orderTemplate.ar,
+      { ...order, phone: '+97455551234' },
+      'ar',
+    )
+    expect(message).toContain('*الإجمالي: 1,460\u00a0ر.ق*')
+    expect(message).toContain('\u200f2 × ')
+    expect(message).toContain('\u200e+97455551234')
   })
 
   it('includes the note only when there is one', () => {
     const message = buildOrderMessage(settings.orderTemplate.en, { ...order, note: 'Lusail' }, 'en')
     expect(message).toContain('Note: Lusail')
     expect(buildOrderMessage(settings.orderTemplate.en, order, 'en')).not.toContain('Note')
+  })
+
+  it('shows the order number, also in a template without a place for it', () => {
+    const numbered = { ...order, number: 'HM-1042' }
+    expect(buildOrderMessage(settings.orderTemplate.en, numbered, 'en')).toContain(
+      'Order number: HM-1042',
+    )
+    expect(buildOrderMessage('Hello {{name}}', numbered, 'en')).toBe('HM-1042\nHello Aisha')
   })
 
   it('does not expand placeholders typed by the customer', () => {

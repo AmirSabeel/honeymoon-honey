@@ -11,7 +11,7 @@ export function Breadcrumbs({ trail }: { trail: { name: string; href: string }[]
   const items = [{ name: t('home'), href: '' }, ...trail]
 
   return (
-    <nav aria-label={t('breadcrumb')} className="wrap py-5 text-sm text-muted">
+    <nav aria-label={t('breadcrumb')} className="wrap py-5 text-sm">
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -29,7 +29,7 @@ export function Breadcrumbs({ trail }: { trail: { name: string; href: string }[]
           <li key={item.href} className="flex gap-x-2">
             {index > 0 && <span aria-hidden>/</span>}
             {index === items.length - 1 ? (
-              <span aria-current="page" className="text-ink">
+              <span aria-current="page" className="text-muted">
                 {item.name}
               </span>
             ) : (

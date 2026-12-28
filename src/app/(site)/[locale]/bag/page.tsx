@@ -18,8 +18,8 @@ export default async function BagPage({ params }: Props) {
   setRequestLocale(locale)
   const [settings, t] = await Promise.all([getSettings(locale), getTranslations('bag')])
   return (
-    <div className="wrap py-12 pb-20">
-      <h1 className="mb-8 text-3xl sm:text-4xl">{t('title')}</h1>
+    <div className="wrap py-10 lg:pt-10 lg:pb-16">
+      <h1 className="page-title mb-6">{t('title')}</h1>
       <Bag deliveryNote={settings.deliveryNote} />
     </div>
   )
