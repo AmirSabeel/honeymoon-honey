@@ -14,6 +14,7 @@ docker compose up -d        # Postgres on port 5433
 bun run migrate
 bun run seed:demo           # or `bun run seed` for no demo offer, gift box or sample details
 bun run details             # adds the product page sections where they are empty
+bun run pages               # adds missing help pages and replaces placeholder ones
 bun run photos              # puts the files in photos/ on the site
 bun run dev
 ```
@@ -37,6 +38,11 @@ bun run dev
 Save a photo in `photos/` under one of those names, then run `bun run photos` to put it on the site.
 
 `<name>-detail` is the honey close up on a product page, for example `sidr-honey-detail.png`.
+
+## Help pages
+
+Edit them in the admin under Help pages. Start a line with `## ` for a heading or `- ` for a list item.
+Replace every `[Add: …]` (Arabic: `[أضف: …]`) with your own details before launch.
 
 ## Products CSV
 

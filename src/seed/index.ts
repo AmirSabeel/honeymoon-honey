@@ -7,7 +7,7 @@ import * as content from './content'
 import type { Localized, PhotoKey } from './content'
 import { addProductDetails } from './details'
 import { pick, withRowIds } from './localize'
-import { addSamplePages } from './pages'
+import { addHelpPages } from './pages'
 
 const DEMO = process.env.SEED_DEMO === 'true'
 const DEMO_OFFER_DAYS = 14
@@ -124,7 +124,7 @@ await updateGlobalLocalized('site-settings', {
   ...content.settings,
   ...(DEMO ? content.sampleSettings : {}),
 })
-if (DEMO) await addSamplePages(payload)
+if (DEMO) await addHelpPages(payload)
 await updateGlobalLocalized('homepage', {
   ...content.homepage,
   offer: {

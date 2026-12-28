@@ -20,6 +20,7 @@
     "migrate:create": "payload migrate:create",
     "seed": "payload run src/seed/index.ts",
     "details": "payload run src/seed/add-details.ts",
+    "pages": "payload run src/seed/add-pages.ts",
     "photos": "payload run src/seed/photos.ts",
     "seed:demo": "cross-env SEED_DEMO=true payload run src/seed/index.ts"
   },

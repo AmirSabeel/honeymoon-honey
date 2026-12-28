@@ -31,8 +31,8 @@ export const Pages: CollectionConfig = {
       admin: {
         rows: 16,
         description: {
-          en: 'Leave an empty line between paragraphs.',
-          ar: 'اترك سطرًا فارغًا بين الفقرات.',
+          en: 'Leave an empty line between paragraphs. Start a line with "## " for a heading, or "- " for a list item.',
+          ar: 'اترك سطرًا فارغًا بين الفقرات. ابدأ السطر بـ "## " للعنوان، أو بـ "- " لعنصر في قائمة.',
         },
       },
     },
