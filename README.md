@@ -76,4 +76,6 @@ On the server, put `docker-compose.prod.yml`, `Caddyfile` and a `.env` with `APP
 docker compose -f docker-compose.prod.yml up -d
 ```
 
+For password reset emails, add `RESEND_API_KEY` and `EMAIL_FROM` to `.env`. The sender's domain must be verified in Resend.
+
 Create the owner account straight away: until one exists, anyone who opens `/admin` can create it.

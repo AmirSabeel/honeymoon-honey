@@ -2,6 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { resendAdapter } from '@payloadcms/email-resend'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { ar } from '@payloadcms/translations/languages/ar'
 import { en } from '@payloadcms/translations/languages/en'
@@ -65,6 +66,15 @@ export default buildConfig({
     push: false,
     prodMigrations: migrations,
   }),
+  // Without a key, Payload logs that an email was not sent.
+  email:
+    env.RESEND_API_KEY && env.EMAIL_FROM
+      ? resendAdapter({
+          apiKey: env.RESEND_API_KEY,
+          defaultFromAddress: env.EMAIL_FROM,
+          defaultFromName: 'Honeymoon',
+        })
+      : undefined,
   graphQL: { disable: true },
   upload: { limits: { fileSize: 10 * 1024 * 1024 } },
   plugins: [
