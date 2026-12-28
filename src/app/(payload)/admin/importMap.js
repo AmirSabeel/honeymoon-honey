@@ -6,6 +6,7 @@ import { BrandIcon as BrandIcon_066c562e10ad4e70ff0de1a39f9b91f6 } from '@/compo
 import { BrandLogo as BrandLogo_066c562e10ad4e70ff0de1a39f9b91f6 } from '@/components/admin/Brand'
 import { ShopLink as ShopLink_066c562e10ad4e70ff0de1a39f9b91f6 } from '@/components/admin/Brand'
 import { OrdersOverview as OrdersOverview_1d752c8f2bddf54903c761f57930a07e } from '@/components/admin/OrdersOverview'
+import { Analytics as Analytics_8125a12f0fb1a035238912b1ee8c5989 } from '@/components/admin/Analytics'
 import { NavBrand as NavBrand_066c562e10ad4e70ff0de1a39f9b91f6 } from '@/components/admin/Brand'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
@@ -20,6 +21,7 @@ export const importMap = {
   "@/components/admin/Brand#BrandLogo": BrandLogo_066c562e10ad4e70ff0de1a39f9b91f6,
   "@/components/admin/Brand#ShopLink": ShopLink_066c562e10ad4e70ff0de1a39f9b91f6,
   "@/components/admin/OrdersOverview#OrdersOverview": OrdersOverview_1d752c8f2bddf54903c761f57930a07e,
+  "@/components/admin/Analytics#Analytics": Analytics_8125a12f0fb1a035238912b1ee8c5989,
   "@/components/admin/Brand#NavBrand": NavBrand_066c562e10ad4e70ff0de1a39f9b91f6,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24

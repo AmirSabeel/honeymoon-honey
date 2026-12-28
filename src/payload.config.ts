@@ -45,7 +45,10 @@ export default buildConfig({
       },
       beforeNavLinks: ['@/components/admin/Brand#NavBrand'],
       afterNavLinks: ['@/components/admin/Brand#ShopLink'],
-      beforeDashboard: ['@/components/admin/OrdersOverview#OrdersOverview'],
+      beforeDashboard: [
+        '@/components/admin/OrdersOverview#OrdersOverview',
+        '@/components/admin/Analytics#Analytics',
+      ],
     },
   },
   collections: [Orders, Products, Bundles, Categories, Pages, Media, Users],

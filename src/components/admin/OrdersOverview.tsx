@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ServerProps, Where } from 'payload'
 
+import { qatarDayStart, totalsOf, type AnalyticsOrder } from '@/lib/analytics'
 import { formatPrice } from '@/lib/format'
 import { adminLocale, type OrderStatus } from '@/lib/order-status'
 
@@ -9,23 +10,17 @@ import { StatusBadge } from './StatusBadge'
 const ORDERS_URL = '/admin/collections/orders'
 const LIST_LENGTH = 8
 const TIME_ZONE = 'Asia/Qatar'
-const QATAR_OFFSET = '+03:00' // Qatar has no summer time.
 
 const LABELS = {
-  en: { title: 'Orders', toConfirm: 'To confirm', toDeliver: 'To deliver', count: 'Confirmed this month', sales: 'Sales this month', open: 'Open orders', all: 'All orders', empty: 'No open orders. New ones appear here.', order: 'Order', customer: 'Customer', status: 'Status', total: 'Total', time: 'Received' },
-  ar: { title: 'الطلبات', toConfirm: 'بانتظار التأكيد', toDeliver: 'بانتظار التوصيل', count: 'طلبات مؤكدة هذا الشهر', sales: 'مبيعات هذا الشهر', open: 'الطلبات المفتوحة', all: 'كل الطلبات', empty: 'لا توجد طلبات مفتوحة. ستظهر الطلبات الجديدة هنا.', order: 'الطلب', customer: 'العميل', status: 'الحالة', total: 'الإجمالي', time: 'وقت الاستلام' },
-}
-
-function monthStart() {
-  const [year, month] = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format().split('-')
-  return new Date(`${year}-${month}-01T00:00:00${QATAR_OFFSET}`).toISOString()
+  en: { title: 'Orders', toConfirm: 'To confirm', toDeliver: 'To deliver', count: 'Received today', sales: 'Sales today', open: 'Open orders', all: 'All orders', empty: 'No open orders. New ones appear here.', order: 'Order', customer: 'Customer', status: 'Status', total: 'Total', time: 'Received' },
+  ar: { title: 'الطلبات', toConfirm: 'بانتظار التأكيد', toDeliver: 'بانتظار التوصيل', count: 'طلبات اليوم', sales: 'مبيعات اليوم', open: 'الطلبات المفتوحة', all: 'كل الطلبات', empty: 'لا توجد طلبات مفتوحة. ستظهر الطلبات الجديدة هنا.', order: 'الطلب', customer: 'العميل', status: 'الحالة', total: 'الإجمالي', time: 'وقت الاستلام' },
 }
 
 // The same shape the list's own filter writes, so the filter shows there and can be cleared.
 const filteredUrl = (status: OrderStatus) =>
   `${ORDERS_URL}?${new URLSearchParams({ 'where[or][0][and][0][status][equals]': status })}`
 
-/** First thing on the dashboard: what needs doing, then how the month is going. */
+/** First thing on the dashboard: what needs doing, then how today is going. */
 export async function OrdersOverview({ payload, user, i18n }: ServerProps) {
   if (!user) return null
   const locale = adminLocale(i18n.language)
@@ -33,16 +28,15 @@ export async function OrdersOverview({ payload, user, i18n }: ServerProps) {
   const access = { collection: 'orders', overrideAccess: false, user } as const
   const count = (where: Where) => payload.count({ ...access, where })
 
-  const [toConfirm, toDeliver, month, open] = await Promise.all([
+  const [toConfirm, toDeliver, today, open] = await Promise.all([
     count({ status: { equals: 'new' } }),
     count({ status: { equals: 'confirmed' } }),
     payload.find({
       ...access,
       where: {
-        status: { in: ['confirmed', 'delivered'] },
-        createdAt: { greater_than_equal: monthStart() },
+        createdAt: { greater_than_equal: new Date(qatarDayStart(new Date().getTime())).toISOString() },
       },
-      select: { total: true },
+      select: { status: true, total: true, createdAt: true, name: true, phone: true },
       pagination: false,
     }),
     payload.find({
@@ -53,7 +47,7 @@ export async function OrdersOverview({ payload, user, i18n }: ServerProps) {
       depth: 0,
     }),
   ])
-  const sales = month.docs.reduce((sum, order) => sum + order.total, 0)
+  const totals = totalsOf(today.docs as AnalyticsOrder[])
   const time = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-u-nu-latn' : 'en-GB', {
     day: 'numeric',
     month: 'short',
@@ -80,11 +74,11 @@ export async function OrdersOverview({ payload, user, i18n }: ServerProps) {
         </Link>
         <div className="hm-stat">
           <span>{labels.count}</span>
-          <strong>{month.docs.length}</strong>
+          <strong>{totals.received}</strong>
         </div>
         <div className="hm-stat">
           <span>{labels.sales}</span>
-          <strong>{formatPrice(sales, locale)}</strong>
+          <strong>{formatPrice(totals.sales, locale)}</strong>
         </div>
       </div>
 
