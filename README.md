@@ -1,0 +1,73 @@
+# Honeymoon Qatar
+
+Bilingual (English and Arabic) honey catalog with WhatsApp ordering.
+Next.js and Payload CMS run as one app, with Postgres for data and S3 for photos.
+
+## Run locally
+
+Needs Node 22, Bun and Docker.
+
+```sh
+bun install
+cp .env.example .env        # then set PAYLOAD_SECRET
+docker compose up -d        # Postgres on port 5433
+bun run migrate
+bun run seed:demo           # or `bun run seed` for no demo offer, gift box or sample details
+bun run details             # adds the product page sections where they are empty
+bun run photos              # puts the files in photos/ on the site
+bun run dev
+```
+
+- Shop: http://localhost:3000
+- Admin: http://localhost:3000/admin. The first account created becomes the owner.
+
+## How it works
+
+- **Prices** come from the database when an order is made. The browser only stores product ids and quantities.
+- **Sale prices** show only while the homepage offer is on and its end date has not passed.
+- **Pages** are cached, and saving anything in the admin refreshes them.
+- **Orders** are saved in the admin under Orders, then the bag opens WhatsApp with a written message, using the
+  number and template in the admin. A new order is unconfirmed: the customer may not have pressed send.
+  If saving fails, WhatsApp still opens and the message has no order number.
+- **Roles**: staff manage the catalog, homepage and order status. Only the owner manages users and order settings, or deletes orders.
+
+## Photos
+
+`photos/PROMPTS.md` holds one image prompt per photo and the file names.
+Save a photo in `photos/` under one of those names, then run `bun run photos` to put it on the site.
+
+`<name>-detail` is the honey close up on a product page, for example `sidr-honey-detail.png`.
+
+## Products CSV
+
+Import and export are on the Products page in the admin. Use one row per weight, and repeat the `slug` for
+each weight of the same product. An import adds and updates products and never deletes them, but it replaces
+the weights of every product in the file. If any row is wrong, nothing is saved.
+
+## Change the content model
+
+```sh
+bun run generate:types
+bun run generate:importmap  # after adding an admin component
+bun run migrate:create <name>
+bun run migrate
+```
+
+Commit the migration. In production, migrations run when the app starts.
+
+## Deploy
+
+Build the image in CI or on your computer, not on the 2 GB server:
+
+```sh
+docker build --build-arg NEXT_PUBLIC_SITE_URL=https://example.com -t <registry>/honeymoon .
+```
+
+On the server, put `docker-compose.prod.yml`, `Caddyfile` and a `.env` with `APP_IMAGE`, `DOMAIN`,
+`POSTGRES_PASSWORD`, `PAYLOAD_SECRET`, `S3_BUCKET` and `S3_REGION` in one folder, then:
+
+```sh
+docker compose -f docker-compose.prod.yml up -d
+```
+
+Create the owner account straight away: until one exists, anyone who opens `/admin` can create it.
