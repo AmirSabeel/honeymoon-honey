@@ -1,8 +1,9 @@
 import type { CollectionConfig, TextareaField, TextField } from 'payload'
 
-import { anyone, isLoggedIn } from '@/access'
+import { anyone, isLoggedIn, isLoggedInField } from '@/access'
 import { exportProductsCsv, importProductsCsv } from '@/endpoints/products-csv'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate'
+import { keepCurrentStock } from '@/hooks/stock-field'
 
 import { descriptionField, featuredField, inStockField, nameField, priceFields, slugField } from './fields'
 
@@ -111,14 +112,29 @@ export const Products: CollectionConfig = {
           type: 'number',
           label: { en: 'Stock count', ar: 'عدد المخزون' },
           min: 0,
-          // Orders change this too, so saving an open product form must never overwrite it.
-          access: { update: () => false },
+          validate: (value: number | null | undefined) =>
+            value === null ||
+            value === undefined ||
+            (Number.isInteger(value) && value >= 0) ||
+            'Enter a whole number, 0 or more / أدخل عددًا صحيحًا، 0 أو أكثر',
+          access: { read: isLoggedInField },
+          hooks: { beforeValidate: [keepCurrentStock] },
           admin: {
+            step: 1,
             description: {
-              en: 'Change it on the Inventory page. Empty means this weight is not counted.',
-              ar: 'غيّره من صفحة المخزون. الخانة الفارغة تعني أن هذا الوزن غير محسوب.',
+              en: 'Jars you have. Confirmed orders lower it, and at 0 the shop shows "Out of stock". Leave empty to not count this weight.',
+              ar: 'عدد العبوات لديك. تخصم الطلبات المؤكدة منه، وعند 0 يظهر «غير متوفر» في المتجر. اتركه فارغًا إذا لم ترد عد هذا الوزن.',
             },
           },
+        },
+        {
+          // The count when the form was opened. See keepCurrentStock.
+          name: 'stockSeen',
+          type: 'number',
+          virtual: true,
+          access: { read: isLoggedInField },
+          hooks: { afterRead: [({ siblingData }) => siblingData.stock ?? null] },
+          admin: { hidden: true },
         },
       ],
     },

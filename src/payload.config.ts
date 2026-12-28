@@ -43,8 +43,7 @@ export default buildConfig({
         Logo: '@/components/admin/Brand#BrandLogo',
         Icon: '@/components/admin/Brand#BrandIcon',
       },
-      beforeNavLinks: ['@/components/admin/Brand#NavBrand', '@/components/admin/NavLinks#NavLinks'],
-      afterNavLinks: ['@/components/admin/Brand#ShopLink'],
+      Nav: '@/components/admin/Nav#Nav',
       beforeDashboard: [
         '@/components/admin/OrdersOverview#OrdersOverview',
         '@/components/admin/Analytics#Analytics',

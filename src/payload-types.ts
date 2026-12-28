@@ -231,9 +231,10 @@ export interface Product {
     photo?: (number | null) | Media;
     inStock?: boolean | null;
     /**
-     * Change it on the Inventory page. Empty means this weight is not counted.
+     * Jars you have. Confirmed orders lower it, and at 0 the shop shows "Out of stock". Leave empty to not count this weight.
      */
     stock?: number | null;
+    stockSeen?: number | null;
     id?: string | null;
   }[];
   /**
@@ -534,6 +535,7 @@ export interface ProductsSelect<T extends boolean = true> {
         photo?: T;
         inStock?: T;
         stock?: T;
+        stockSeen?: T;
         id?: T;
       };
   origin?: T;

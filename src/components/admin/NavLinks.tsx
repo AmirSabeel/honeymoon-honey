@@ -1,30 +1,31 @@
 'use client'
 
-import { useTranslation } from '@payloadcms/ui'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { adminLocale } from '@/lib/order-status'
+export interface NavSection {
+  title?: string
+  links: { href: string; label: string }[]
+}
 
-const LINKS = [
-  { href: '/admin/new-order', en: 'New order', ar: 'طلب جديد' },
-  { href: '/admin/inventory', en: 'Inventory', ar: 'المخزون' },
-]
-
-/** The pages staff open most, above Payload's own menu. */
-export function NavLinks() {
-  const { i18n } = useTranslation()
-  const locale = adminLocale(i18n.language)
+export function NavLinks({ sections }: { sections: NavSection[] }) {
   const pathname = usePathname()
-  return (
-    <ul className="hm-nav-links">
-      {LINKS.map((link) => (
-        <li key={link.href}>
-          <Link href={link.href} aria-current={pathname === link.href ? 'page' : undefined}>
-            {link[locale]}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  )
+  // An open order or product keeps its list marked. Every page starts with /admin, so that one must match.
+  const isCurrent = (href: string) =>
+    pathname === href || (href !== '/admin' && pathname.startsWith(`${href}/`))
+
+  return sections.map(({ title, links }) => (
+    <div key={title ?? ''} className="hm-nav-group">
+      {title && <h2>{title}</h2>}
+      <ul>
+        {links.map(({ href, label }) => (
+          <li key={href}>
+            <Link href={href} prefetch={false} aria-current={isCurrent(href) ? 'page' : undefined}>
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))
 }

@@ -4,6 +4,8 @@ export const anyone: Access = () => true
 
 export const isLoggedIn: Access = ({ req }) => Boolean(req.user)
 
+export const isLoggedInField: FieldAccess = ({ req }) => Boolean(req.user)
+
 export const isOwner: Access = ({ req }) => req.user?.role === 'owner'
 
 export const isOwnerField: FieldAccess = ({ req }) => req.user?.role === 'owner'

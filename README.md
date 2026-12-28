@@ -30,9 +30,9 @@ bun run dev
 - **Orders** are saved in the admin under Orders, then the bag opens WhatsApp with a written message, using the
   number and template in the admin. A new order is unconfirmed: the customer may not have pressed send.
   If saving fails, WhatsApp still opens and the message has no order number.
-- **Stock** is counted per weight on the Inventory page. Confirming an order takes its jars out, and cancelling or
-  reopening it puts them back. Deleting an order does not, so cancel it first. At 0 the shop shows "Out of stock",
-  also on gift boxes with that weight inside. An empty count means the weight is not counted.
+- **Stock** is counted per weight, on the product form or the Inventory page. Confirming an order takes its jars
+  out, and cancelling or reopening it puts them back. Deleting an order does not, so cancel it first. At 0 the shop
+  shows "Out of stock", also on gift boxes with that weight inside. An empty count means the weight is not counted.
 - **Staff orders** made on the New order page use the same prices, stock, statuses and tracking.
 - **Tracking** (`/en/track`) needs the order number and phone together. Once an order is confirmed, it also shows
   the customer's other orders.
