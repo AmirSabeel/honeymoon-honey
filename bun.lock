@@ -6,6 +6,7 @@
       "name": "honeymoon-qatar",
       "dependencies": {
         "@payloadcms/db-postgres": "3.97.0",
+        "@payloadcms/email-resend": "3.97.0",
         "@payloadcms/next": "3.97.0",
         "@payloadcms/storage-s3": "3.97.0",
         "@payloadcms/translations": "3.97.0",
@@ -436,6 +437,8 @@
     "@payloadcms/db-postgres": ["@payloadcms/db-postgres@3.97.0", "", { "dependencies": { "@payloadcms/drizzle": "3.97.0", "@types/pg": "8.20.0", "console-table-printer": "2.12.1", "drizzle-kit": "0.31.7", "drizzle-orm": "0.45.2", "pg": "8.20.0", "prompts": "2.4.2", "to-snake-case": "1.0.0", "uuid": "13.0.2" }, "peerDependencies": { "payload": "3.97.0" } }, "sha512-ars/ks8ViVxS54Oo27hJiSygHWR/NIG/qwMYcTcpsinHaYAma0L8EdX8n4S8psII1lhBaOAwl1szVyCLe/ujlg=="],
 
     "@payloadcms/drizzle": ["@payloadcms/drizzle@3.97.0", "", { "dependencies": { "console-table-printer": "2.12.1", "dequal": "2.0.3", "drizzle-orm": "0.45.2", "prompts": "2.4.2", "to-snake-case": "1.0.0", "uuid": "13.0.2" }, "peerDependencies": { "payload": "3.97.0" } }, "sha512-SRZ3YFBsH7hUUB/uTRSUiNBhbdA+KGQigctvRBtt1Bqbk9lt8vB83JRc54mAW8A+G0gyylnVE4bnAcsZIBcrQQ=="],
+
+    "@payloadcms/email-resend": ["@payloadcms/email-resend@3.97.0", "", { "peerDependencies": { "payload": "3.97.0" } }, "sha512-Fkizbw0cBHNl0WhqxLfh4+DPINDCskjgWHrqMqcOAFOzv5MjoX/udIKUqciBl8MGdp/hew4zRQwDjR2hrG14cg=="],
 
     "@payloadcms/graphql": ["@payloadcms/graphql@3.97.0", "", { "dependencies": { "graphql-scalars": "1.22.2", "pluralize": "8.0.0", "ts-essentials": "10.0.3", "tsx": "4.23.15" }, "peerDependencies": { "graphql": "^16.8.1", "payload": "3.97.0" }, "bin": { "payload-graphql": "bin.js" } }, "sha512-38jioyWea1ZYgS3NIJBZC0ebTryNAnXjZkm5f1P70VQNzpLLFVs0CW5OUK/fVYnOYX4lIOhXLCr3Rb+zzcl4EQ=="],
 

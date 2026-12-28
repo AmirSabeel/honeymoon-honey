@@ -12,6 +12,7 @@ import { isOfferActive, resolvePrice, type Price } from './pricing'
 import { searchable, type SearchItem } from './search'
 
 export interface Photo {
+  id: number
   url: string
   alt: string
   width: number
@@ -77,7 +78,7 @@ export function toPhoto(media: Media | number | null | undefined): Photo | undef
   if (!media || typeof media !== 'object' || !media.url || !media.width || !media.height) {
     return undefined
   }
-  return { url: media.url, alt: media.alt, width: media.width, height: media.height }
+  return { id: media.id, url: media.url, alt: media.alt, width: media.width, height: media.height }
 }
 
 /** An empty line starts a new paragraph. */

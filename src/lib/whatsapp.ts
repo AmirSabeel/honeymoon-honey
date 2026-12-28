@@ -62,3 +62,26 @@ export function whatsappUrl(number: string, message?: string): string {
   const query = message ? `?text=${encodeURIComponent(message)}` : ''
   return `https://wa.me/${number}${query}`
 }
+
+const QATAR_CODE = '974'
+
+/** Digits with the country code. Numbers in Qatar have 8, and customers usually leave the code out. */
+export function internationalPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, '').replace(/^00/, '')
+  return digits.length === 8 ? QATAR_CODE + digits : digits
+}
+
+/** Opens a chat with the customer, in the language they ordered in. */
+export function customerWhatsappUrl(order: {
+  name: string
+  phone: string
+  number?: string | null
+  language: Locale
+}): string {
+  const number = order.number ?? ''
+  const message =
+    order.language === 'ar'
+      ? `مرحبًا ${order.name}، معك شهر العسل بخصوص طلبك ${number}`
+      : `Hello ${order.name}, this is Honeymoon about your order ${number}`
+  return whatsappUrl(internationalPhone(order.phone), message.trim())
+}

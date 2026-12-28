@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
 import type { Locale } from '@/i18n/routing'
 import { getPages } from '@/lib/catalog'
+import { pageSummary, parsePageText } from '@/lib/page-text'
 import { pageMetadata } from '@/lib/seo'
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> }
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: `/info/${slug}`,
     title: page.name,
-    description: page.text.split('\n')[0] ?? '',
+    description: pageSummary(page.text),
   })
 }
 
@@ -37,10 +38,28 @@ export default async function InfoPage({ params }: Props) {
       <Breadcrumbs trail={[{ name: page.name, href: `/info/${slug}` }]} />
       <div className="wrap pt-2 pb-15 lg:pt-6 lg:pb-25">
         <h1 className="page-title">{page.name}</h1>
-        <div className="mt-6 max-w-2xl space-y-4 whitespace-pre-line text-muted">
-          {page.text.split(/\n\s*\n/).map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
+        <div className="mt-6 max-w-2xl space-y-4 text-muted">
+          {parsePageText(page.text).map((block, index) => {
+            if (block.type === 'heading')
+              return (
+                <h2 key={index} className="card-title pt-5 text-ink">
+                  {block.text}
+                </h2>
+              )
+            if (block.type === 'list')
+              return (
+                <ul key={index} className="list-disc space-y-1.5 ps-5">
+                  {block.items.map((item, itemIndex) => (
+                    <li key={itemIndex}>{item}</li>
+                  ))}
+                </ul>
+              )
+            return (
+              <p key={index} className="whitespace-pre-line">
+                {block.text}
+              </p>
+            )
+          })}
         </div>
       </div>
     </>

@@ -14,5 +14,11 @@ export const env = z
     S3_REGION: optional,
     S3_ACCESS_KEY_ID: optional,
     S3_SECRET_ACCESS_KEY: optional,
+    RESEND_API_KEY: optional,
+    EMAIL_FROM: optional.pipe(z.email().optional()),
+  })
+  .refine((values) => !values.RESEND_API_KEY || values.EMAIL_FROM, {
+    path: ['EMAIL_FROM'],
+    message: 'Set EMAIL_FROM when RESEND_API_KEY is set',
   })
   .parse(process.env)

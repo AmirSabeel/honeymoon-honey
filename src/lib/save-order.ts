@@ -73,6 +73,7 @@ export async function saveOrder(
         items: cart.lines.map((line) => ({
           name: line.name,
           detail: line.detail,
+          photo: line.photo?.id,
           quantity: line.quantity,
           unitPrice: line.price.amount,
           lineTotal: line.lineTotal,
