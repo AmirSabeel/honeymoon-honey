@@ -1,0 +1,406 @@
+/* Honeymoon look for the Payload admin. Payload's own styles sit in a lower layer, so these win. */
+
+:root {
+  --font-body: var(--font-geist), var(--font-plex), system-ui, sans-serif;
+
+  /* Payload's greys, warmed and tinted green. Dark mode uses the same scale the other way round. */
+  --color-base-50: #f8f7f3;
+  --color-base-100: #f1eee7;
+  --color-base-150: #e5e1d7;
+  --color-base-200: #d8d4c9;
+  --color-base-250: #c9c6ba;
+  --color-base-300: #b5b5a9;
+  --color-base-350: #a2a598;
+  --color-base-400: #868d81;
+  --color-base-450: #76806f;
+  --color-base-500: #66716a;
+  --color-base-550: #56635b;
+  --color-base-600: #4a5a50;
+  --color-base-650: #3e4f45;
+  --color-base-700: #33443a;
+  --color-base-750: #293b32;
+  --color-base-800: #1f3029;
+  --color-base-850: #172820;
+  --color-base-900: #0f1f18;
+  --color-base-950: #08140f;
+  --color-base-1000: #030a07;
+
+  --color-success-50: #eef7ef;
+  --color-success-100: #dcefdf;
+  --color-success-150: #c0e2c5;
+  --color-success-200: #a2d4aa;
+  --color-success-250: #84c68e;
+  --color-success-300: #67b774;
+  --color-success-350: #4ca65b;
+  --color-success-400: #379548;
+  --color-success-450: #2a843a;
+  --color-success-500: #237632;
+  --color-success-550: #1f6b2e;
+  --color-success-600: #1b6029;
+  --color-success-650: #185524;
+  --color-success-700: #164b21;
+  --color-success-750: #14401e;
+  --color-success-800: #13361b;
+  --color-success-850: #112c18;
+  --color-success-900: #0f2315;
+  --color-success-950: #0c1a10;
+
+  --style-radius-s: 6px;
+  --style-radius-m: 8px;
+  --style-radius-l: 12px;
+
+  --hm-action: #1f6b2e;
+  --hm-action-hover: #175323;
+  --hm-on-action: #fff;
+  --hm-honey: #f5b21a;
+  --hm-surface: var(--theme-elevation-0);
+  --hm-chart: #1f6b2e;
+  --hm-down: #a3271f;
+}
+
+html[data-theme='dark'] {
+  --hm-action: #f5b21a;
+  --hm-action-hover: #ffc545;
+  --hm-on-action: #0d251e;
+  --hm-surface: var(--theme-elevation-50);
+  --hm-chart: #3aa352;
+  --hm-down: #ff9a8f;
+}
+
+.btn--style-primary:not(.btn--disabled) {
+  --bg-color: var(--hm-action);
+  --hover-bg: var(--hm-action-hover);
+  --color: var(--hm-on-action);
+  --hover-color: var(--hm-on-action);
+}
+
+/* Brand */
+
+.hm-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hm-nav-brand {
+  display: block;
+  margin-block-end: 1.75rem;
+}
+
+.hm-nav-brand img {
+  display: block;
+  width: 8.5rem;
+  height: auto;
+}
+
+.hm-shop-link {
+  margin-block-start: 1.5rem;
+  color: var(--theme-elevation-600);
+}
+
+/* Order status */
+
+.hm-badge {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+}
+
+.hm-badge--new {
+  --badge-bg: #f5b21a;
+  --badge-text: #2b1d00;
+}
+
+.hm-badge--confirmed {
+  --badge-bg: #d5ebd8;
+  --badge-text: #14401e;
+}
+
+.hm-badge--delivered {
+  --badge-bg: #1f6b2e;
+  --badge-text: #fff;
+}
+
+.hm-badge--cancelled {
+  --badge-bg: var(--theme-elevation-150);
+  --badge-text: var(--theme-elevation-700);
+}
+
+/* Dashboard */
+
+.hm-overview {
+  margin-block-end: 3rem;
+}
+
+.hm-overview h1 {
+  margin-block-end: 1.25rem;
+}
+
+.hm-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.hm-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--theme-border-color);
+  border-radius: var(--style-radius-l);
+  background: var(--hm-surface);
+  color: var(--theme-text);
+  text-decoration: none;
+}
+
+.hm-stat span {
+  color: var(--theme-elevation-600);
+}
+
+.hm-stat strong {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+a.hm-stat:hover {
+  border-color: var(--theme-elevation-400);
+}
+
+.hm-stat--alert {
+  border-color: var(--hm-honey);
+  background: color-mix(in srgb, var(--hm-honey) 14%, var(--hm-surface));
+}
+
+.hm-panel {
+  margin-block-start: 1rem;
+  border: 1px solid var(--theme-border-color);
+  border-radius: var(--style-radius-l);
+  background: var(--hm-surface);
+}
+
+.hm-panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+}
+
+.hm-panel__head h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.hm-empty {
+  margin: 0;
+  padding: 0.5rem 1.25rem 1.5rem;
+  color: var(--theme-elevation-600);
+}
+
+.hm-open,
+.hm-items {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.hm-open :is(th, td),
+.hm-items :is(th, td) {
+  padding: 0.75rem 1.25rem;
+  border-block-start: 1px solid var(--theme-border-color);
+  text-align: start;
+  vertical-align: top;
+}
+
+.hm-open th,
+.hm-items th {
+  color: var(--theme-elevation-600);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.hm-open tr {
+  position: relative;
+}
+
+.hm-open tbody tr:hover {
+  background: var(--theme-elevation-50);
+}
+
+html[data-theme='dark'] .hm-open tbody tr:hover {
+  background: var(--theme-elevation-100);
+}
+
+.hm-open__link {
+  font-weight: 600;
+}
+
+/* The whole row opens the order. */
+.hm-open__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* Order page */
+
+.hm-order {
+  margin-block-end: 2rem;
+}
+
+.hm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-end: 1.75rem;
+}
+
+.hm-actions .btn {
+  margin: 0;
+}
+
+.hm-whatsapp {
+  margin-inline-start: 0.25rem;
+}
+
+.hm-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0 0 1.75rem;
+}
+
+.hm-facts dt {
+  color: var(--theme-elevation-600);
+  font-size: 0.8125rem;
+}
+
+.hm-facts dd {
+  margin: 0.125rem 0 0;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.hm-facts__wide {
+  grid-column: 1 / -1;
+}
+
+.hm-items :is(th, td) {
+  padding-inline: 0 1rem;
+}
+
+.hm-items :is(th, td):last-child {
+  padding-inline-end: 0;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.hm-items td {
+  vertical-align: middle;
+}
+
+.hm-items__product {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.hm-items__photo {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  overflow: hidden;
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-100);
+}
+
+.hm-items__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+
+.hm-items__detail {
+  display: block;
+  color: var(--theme-elevation-600);
+}
+
+.hm-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--theme-elevation-400);
+}
+
+.hm-total strong {
+  font-size: 1.375rem;
+}
+
+@media (max-width: 900px) {
+  .hm-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .hm-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hm-ranges {
+    inline-size: 100%;
+  }
+
+  .hm-ranges a {
+    flex: 1;
+    padding-inline: 0.25rem;
+    text-align: center;
+  }
+
+  .hm-chart__labels span:nth-child(even) i {
+    display: none;
+  }
+
+  .hm-stat {
+    padding: 0.875rem 1rem;
+  }
+
+  .hm-stat strong {
+    font-size: 1.375rem;
+  }
+
+  .hm-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hm-open__time,
+  .hm-items__price {
+    display: none;
+  }
+
+  .hm-open :is(th, td) {
+    padding-inline: 0.75rem;
+  }
+}
+
+/* Payload places the language button on the wrong side on phones in Arabic, over the page name. */
+@media (max-width: 768px) {
+  [dir='rtl'] .app-header__localizer.localizer {
+    right: auto;
+    left: calc(var(--base) * 3);
+  }
+}

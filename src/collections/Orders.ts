@@ -1,6 +1,7 @@
 import type { CollectionConfig, Field, FieldAccess } from 'payload'
 
 import { isLoggedIn, isOwner } from '@/access'
+import { ORDER_STATUSES } from '@/lib/order-status'
 
 /** What the customer sent is a record. Only the checkout writes it, and nobody edits it. */
 const locked: { create: FieldAccess; update: FieldAccess } = {
@@ -8,9 +9,13 @@ const locked: { create: FieldAccess; update: FieldAccess } = {
   update: () => false,
 }
 
+/** Shown by OrderSummary instead of as a form field. */
+const inSummary = { components: { Field: '@/components/admin/NoField#NoField' } }
+
 const itemFields: Field[] = [
   { name: 'name', type: 'text', label: { en: 'Item', ar: 'المنتج' }, required: true },
   { name: 'detail', type: 'text', label: { en: 'Weight or contents', ar: 'الوزن أو المحتويات' } },
+  { name: 'photo', type: 'upload', relationTo: 'media', label: { en: 'Photo', ar: 'الصورة' } },
   { name: 'quantity', type: 'number', label: { en: 'Quantity', ar: 'الكمية' }, required: true },
   {
     name: 'unitPrice',
@@ -37,6 +42,7 @@ export const Orders: CollectionConfig = {
     useAsTitle: 'number',
     defaultColumns: ['number', 'status', 'name', 'phone', 'total', 'createdAt'],
     listSearchableFields: ['number', 'name', 'phone'],
+    hideAPIURL: true,
     group: { en: 'Sales', ar: 'المبيعات' },
     description: {
       en: 'An order is saved when the customer opens WhatsApp. "New" means it is not confirmed yet, and the customer may not have pressed send.',
@@ -47,24 +53,32 @@ export const Orders: CollectionConfig = {
   disableDuplicate: true,
   fields: [
     {
+      name: 'summary',
+      type: 'ui',
+      admin: {
+        disableListColumn: true,
+        components: { Field: '@/components/admin/OrderSummary#OrderSummary' },
+      },
+    },
+    {
       name: 'status',
       type: 'select',
       label: { en: 'Status', ar: 'الحالة' },
       required: true,
       defaultValue: 'new',
       index: true,
-      options: [
-        { value: 'new', label: { en: 'New', ar: 'جديد' } },
-        { value: 'confirmed', label: { en: 'Confirmed', ar: 'مؤكد' } },
-        { value: 'delivered', label: { en: 'Delivered', ar: 'تم التوصيل' } },
-        { value: 'cancelled', label: { en: 'Cancelled', ar: 'ملغي' } },
-      ],
+      options: ORDER_STATUSES.map((status) => ({ ...status })),
+      admin: {
+        position: 'sidebar',
+        components: { Cell: '@/components/admin/StatusCell#StatusCell' },
+      },
     },
     {
       name: 'staffNote',
       type: 'textarea',
       label: { en: 'Staff note', ar: 'ملاحظة الموظفين' },
       admin: {
+        position: 'sidebar',
         description: { en: 'The customer never sees this.', ar: 'لا تظهر للعميل.' },
       },
     },
@@ -74,32 +88,31 @@ export const Orders: CollectionConfig = {
       label: { en: 'Order number', ar: 'رقم الطلب' },
       unique: true,
       access: locked,
+      admin: inSummary,
     },
     {
-      type: 'row',
-      fields: [
-        {
-          name: 'name',
-          type: 'text',
-          label: { en: 'Customer name', ar: 'اسم العميل' },
-          required: true,
-          access: locked,
-        },
-        {
-          name: 'phone',
-          type: 'text',
-          label: { en: 'Phone', ar: 'الهاتف' },
-          required: true,
-          index: true,
-          access: locked,
-        },
-      ],
+      name: 'name',
+      type: 'text',
+      label: { en: 'Customer name', ar: 'اسم العميل' },
+      required: true,
+      access: locked,
+      admin: inSummary,
+    },
+    {
+      name: 'phone',
+      type: 'text',
+      label: { en: 'Phone', ar: 'الهاتف' },
+      required: true,
+      index: true,
+      access: locked,
+      admin: inSummary,
     },
     {
       name: 'note',
       type: 'textarea',
       label: { en: 'Customer note', ar: 'ملاحظة العميل' },
       access: locked,
+      admin: inSummary,
     },
     {
       name: 'items',
@@ -107,7 +120,8 @@ export const Orders: CollectionConfig = {
       label: { en: 'Items', ar: 'المنتجات' },
       required: true,
       access: locked,
-      fields: [{ type: 'row', fields: itemFields }],
+      admin: inSummary,
+      fields: itemFields,
     },
     {
       name: 'total',
@@ -115,6 +129,7 @@ export const Orders: CollectionConfig = {
       label: { en: 'Total (QAR)', ar: 'الإجمالي (ر.ق)' },
       required: true,
       access: locked,
+      admin: inSummary,
     },
     {
       name: 'language',
@@ -122,6 +137,7 @@ export const Orders: CollectionConfig = {
       label: { en: 'Customer language', ar: 'لغة العميل' },
       required: true,
       access: locked,
+      admin: inSummary,
       options: [
         { value: 'en', label: 'English' },
         { value: 'ar', label: 'العربية' },

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { settings } from '@/seed/content'
-import { buildOrderMessage, whatsappUrl, type OrderDetails } from '@/lib/whatsapp'
+import { buildOrderMessage, customerWhatsappUrl, whatsappUrl, type OrderDetails } from '@/lib/whatsapp'
 
 const order: OrderDetails = {
   lines: [
@@ -67,4 +67,13 @@ it('encodes the message in the WhatsApp link', () => {
   expect(whatsappUrl('97400000000', 'a & b\nعسل')).toBe(
     `https://wa.me/97400000000?text=${encodeURIComponent('a & b\nعسل')}`,
   )
+})
+
+it('adds the Qatar code to a local customer number only', () => {
+  const link = (phone: string) =>
+    customerWhatsappUrl({ name: 'Aisha', phone, number: 'HM-1042', language: 'en' })
+  expect(link('55551234')).toContain('wa.me/97455551234?')
+  expect(link('+97455551234')).toContain('wa.me/97455551234?')
+  expect(link('00919605000000')).toContain('wa.me/919605000000?')
+  expect(decodeURIComponent(link('55551234'))).toContain('Hello Aisha')
 })

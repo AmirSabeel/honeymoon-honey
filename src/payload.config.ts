@@ -36,7 +36,16 @@ export default buildConfig({
       baseDir: dirname,
       importMapFile: path.resolve(dirname, 'app/(payload)/admin/importMap.js'),
     },
-    meta: { titleSuffix: ' | Honeymoon' },
+    meta: { titleSuffix: ' | Honeymoon', icons: [{ url: '/icon.png' }] },
+    components: {
+      graphics: {
+        Logo: '@/components/admin/Brand#BrandLogo',
+        Icon: '@/components/admin/Brand#BrandIcon',
+      },
+      beforeNavLinks: ['@/components/admin/Brand#NavBrand'],
+      afterNavLinks: ['@/components/admin/Brand#ShopLink'],
+      beforeDashboard: ['@/components/admin/OrdersOverview#OrdersOverview'],
+    },
   },
   collections: [Orders, Products, Bundles, Categories, Pages, Media, Users],
   globals: [Homepage, SiteSettings],

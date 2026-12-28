@@ -153,6 +153,7 @@ export interface Order {
   items: {
     name: string;
     detail?: string | null;
+    photo?: (number | null) | Media;
     quantity: number;
     unitPrice: number;
     lineTotal: number;
@@ -163,6 +164,35 @@ export interface Order {
   fingerprint: string;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  alt: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -263,35 +293,6 @@ export interface Category {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  alt: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-  sizes?: {
-    thumbnail?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-  };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bundles".
  */
 export interface Bundle {
@@ -332,7 +333,7 @@ export interface Page {
   _order?: string | null;
   name: string;
   /**
-   * Leave an empty line between paragraphs.
+   * Leave an empty line between paragraphs. Start a line with "## " for a heading, or "- " for a list item.
    */
   text: string;
   /**
@@ -480,6 +481,7 @@ export interface OrdersSelect<T extends boolean = true> {
     | {
         name?: T;
         detail?: T;
+        photo?: T;
         quantity?: T;
         unitPrice?: T;
         lineTotal?: T;

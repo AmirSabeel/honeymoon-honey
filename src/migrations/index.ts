@@ -4,6 +4,7 @@ import * as migration_20261228_063208_help_pages from './20261228_063208_help_pa
 import * as migration_20261228_063724_product_details from './20261228_063724_product_details';
 import * as migration_20261228_073932_hero_slides from './20261228_073932_hero_slides';
 import * as migration_20261228_092812_orders from './20261228_092812_orders';
+import * as migration_20261228_102307_order_item_photos from './20261228_102307_order_item_photos';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261228_092812_orders.up,
     down: migration_20261228_092812_orders.down,
-    name: '20261228_092812_orders'
+    name: '20261228_092812_orders',
+  },
+  {
+    up: migration_20261228_102307_order_item_photos.up,
+    down: migration_20261228_102307_order_item_photos.down,
+    name: '20261228_102307_order_item_photos'
   },
 ];
