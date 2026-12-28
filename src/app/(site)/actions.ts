@@ -6,9 +6,11 @@ import { routing, type Locale } from '@/i18n/routing'
 import { cartLinesSchema, priceCart, type PricedCart } from '@/lib/cart'
 import type { CartLine } from '@/lib/cart-line'
 import { getSettings } from '@/lib/catalog'
-import { customerSchema, type CustomerField } from '@/lib/order'
+import { customerSchema, trackSchema, type CustomerField } from '@/lib/order'
+import { parseOrderNumber } from '@/lib/order-number'
 import { saveOrder } from '@/lib/save-order'
-import { buildOrderMessage, whatsappUrl } from '@/lib/whatsapp'
+import { findCustomerOrders, type TrackedOrder } from '@/lib/track-order'
+import { buildOrderMessage, internationalPhone, whatsappUrl } from '@/lib/whatsapp'
 
 // Server actions are public endpoints, so every argument is checked here.
 const checkLocale = (locale: string): Locale =>
@@ -28,7 +30,7 @@ export async function createOrder(input: {
   locale: Locale
   /** The total the customer saw, so a price change is never sent unnoticed. */
   expectedTotal: number
-  customer: { name: string; phone: string; note: string }
+  customer: { name: string; phone: string; email: string; note: string }
 }): Promise<OrderResult> {
   const locale = checkLocale(input.locale)
   const lines = cartLinesSchema.min(1).parse(input.lines)
@@ -40,7 +42,11 @@ export async function createOrder(input: {
   }
 
   const [cart, settings] = await Promise.all([priceCart(lines, locale), getSettings(locale)])
-  if (cart.unavailable.length > 0 || cart.total !== input.expectedTotal) {
+  if (
+    cart.unavailable.length > 0 ||
+    cart.limited.length > 0 ||
+    cart.total !== input.expectedTotal
+  ) {
     return { status: 'changed' }
   }
 
@@ -51,4 +57,19 @@ export async function createOrder(input: {
     locale,
   )
   return { status: 'ready', url: whatsappUrl(settings.whatsappNumber, message) }
+}
+
+export type TrackResult =
+  | { status: 'found'; orders: TrackedOrder[] }
+  | { status: 'invalid' | 'missing' | 'busy' }
+
+/** Needs the order number and the phone together, so knowing one of them shows nothing. */
+export async function trackOrder(input: { number: string; phone: string }): Promise<TrackResult> {
+  const parsed = trackSchema.safeParse(input)
+  const number = parsed.data && parseOrderNumber(parsed.data.number)
+  if (!parsed.success || !number) return { status: 'invalid' }
+
+  const orders = await findCustomerOrders(number, internationalPhone(parsed.data.phone))
+  if (orders === 'busy') return { status: 'busy' }
+  return orders.length > 0 ? { status: 'found', orders } : { status: 'missing' }
 }

@@ -15,7 +15,7 @@ export function usePricedCart(enabled = true) {
   const lines = useCartLines()
   const [priced, setPriced] = useState<PricedCart>()
   const [refresh, setRefresh] = useState(0)
-  const [problem, setProblem] = useState<'removed' | 'failed'>()
+  const [problem, setProblem] = useState<'removed' | 'limited' | 'failed'>()
 
   useEffect(() => {
     if (!enabled || !lines || lines.length === 0) return
@@ -27,6 +27,9 @@ export function usePricedCart(enabled = true) {
         if (result.unavailable.length > 0) {
           cart.remove(...result.unavailable)
           setProblem('removed')
+        } else if (result.limited.length > 0) {
+          for (const { key, quantity } of result.limited) cart.setQuantity(key, quantity)
+          setProblem('limited')
         }
       },
       () => current && setProblem('failed'),

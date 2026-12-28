@@ -106,6 +106,20 @@ export const Products: CollectionConfig = {
           label: { en: 'In stock', ar: 'متوفر' },
           defaultValue: true,
         },
+        {
+          name: 'stock',
+          type: 'number',
+          label: { en: 'Stock count', ar: 'عدد المخزون' },
+          min: 0,
+          // Orders change this too, so saving an open product form must never overwrite it.
+          access: { update: () => false },
+          admin: {
+            description: {
+              en: 'Change it on the Inventory page. Empty means this weight is not counted.',
+              ar: 'غيّره من صفحة المخزون. الخانة الفارغة تعني أن هذا الوزن غير محسوب.',
+            },
+          },
+        },
       ],
     },
     {

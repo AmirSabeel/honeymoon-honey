@@ -149,6 +149,8 @@ export interface Order {
   number?: string | null;
   name: string;
   phone: string;
+  email?: string | null;
+  source?: ('website' | 'whatsapp' | 'phone' | 'instagram' | 'shop' | 'other') | null;
   note?: string | null;
   items: {
     name: string;
@@ -162,6 +164,17 @@ export interface Order {
   total: number;
   language: 'en' | 'ar';
   fingerprint: string;
+  phoneKey?: string | null;
+  stockUnits?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  stockTaken?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -217,6 +230,10 @@ export interface Product {
     salePrice?: number | null;
     photo?: (number | null) | Media;
     inStock?: boolean | null;
+    /**
+     * Change it on the Inventory page. Empty means this weight is not counted.
+     */
+    stock?: number | null;
     id?: string | null;
   }[];
   /**
@@ -475,6 +492,8 @@ export interface OrdersSelect<T extends boolean = true> {
   number?: T;
   name?: T;
   phone?: T;
+  email?: T;
+  source?: T;
   note?: T;
   items?:
     | T
@@ -490,6 +509,9 @@ export interface OrdersSelect<T extends boolean = true> {
   total?: T;
   language?: T;
   fingerprint?: T;
+  phoneKey?: T;
+  stockUnits?: T;
+  stockTaken?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -511,6 +533,7 @@ export interface ProductsSelect<T extends boolean = true> {
         salePrice?: T;
         photo?: T;
         inStock?: T;
+        stock?: T;
         id?: T;
       };
   origin?: T;

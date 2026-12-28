@@ -6,15 +6,24 @@ export const toLatinDigits = (value: string) =>
 
 const singleLine = (value: string) => value.replace(/\s+/g, ' ').trim()
 
+const phoneSchema = z
+  .string()
+  .max(40)
+  .transform((value) => toLatinDigits(value).replace(/[^\d+]/g, ''))
+  .pipe(z.string().regex(/^\+?\d{8,15}$/))
+
 export const customerSchema = z.object({
   name: z.string().max(200).transform(singleLine).pipe(z.string().min(2).max(80)),
-  phone: z
+  phone: phoneSchema,
+  email: z
     .string()
-    .max(40)
-    .transform((value) => toLatinDigits(value).replace(/[^\d+]/g, ''))
-    .pipe(z.string().regex(/^\+?\d{8,15}$/)),
+    .max(200)
+    .transform((value) => value.trim())
+    .pipe(z.union([z.literal(''), z.email()])),
   note: z.string().max(500).transform(singleLine),
 })
+
+export const trackSchema = z.object({ number: z.string().max(40), phone: phoneSchema })
 
 export type Customer = z.output<typeof customerSchema>
 export type CustomerField = keyof z.input<typeof customerSchema>

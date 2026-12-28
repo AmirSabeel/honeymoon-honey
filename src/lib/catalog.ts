@@ -10,6 +10,7 @@ import type { Bundle, Category, Homepage, Media, Product, SiteSetting } from '@/
 import { formatPrice, formatWeight } from './format'
 import { isOfferActive, resolvePrice, type Price } from './pricing'
 import { searchable, type SearchItem } from './search'
+import { isAvailable, unitKey, type StockUnit } from './stock'
 
 export interface Photo {
   id: number
@@ -58,6 +59,8 @@ export interface BundleView {
   photos: Photo[]
   contents: { slug: string; name: string; quantity: number; detail: string; photo?: Photo }[]
   price: Price
+  /** The jars in one box. */
+  units: StockUnit[]
   inStock: boolean
 }
 
@@ -95,7 +98,7 @@ function toProductView(doc: Product, offerActive: boolean, locale: Locale): Prod
       label: formatWeight(variant.grams, locale),
       price: resolvePrice(variant, offerActive),
       photo: toPhoto(variant.photo),
-      inStock: Boolean(doc.inStock && variant.inStock),
+      inStock: Boolean(doc.inStock && isAvailable(variant)),
     }))
     .sort((a, b) => a.grams - b.grams)
 
@@ -127,10 +130,10 @@ function toBundleView(doc: Bundle, offerActive: boolean, locale: Locale): Bundle
     }
   })
   const allAvailable = doc.items.every(
-    ({ product, grams }) =>
+    ({ product, grams, quantity }) =>
       typeof product === 'object' &&
       product.inStock &&
-      product.variants.some((variant) => variant.grams === grams && variant.inStock),
+      product.variants.some((variant) => variant.grams === grams && isAvailable(variant, quantity)),
   )
 
   return {
@@ -141,6 +144,11 @@ function toBundleView(doc: Bundle, offerActive: boolean, locale: Locale): Bundle
     photos: toPhotos(doc.photos),
     contents,
     price: resolvePrice(doc, offerActive),
+    units: doc.items.map(({ product, grams, quantity }) => ({
+      product: typeof product === 'object' ? product.id : product,
+      grams,
+      quantity,
+    })),
     inStock: Boolean(doc.inStock && allAvailable),
   }
 }
@@ -209,6 +217,26 @@ export async function findBundles(locale: Locale, where?: Where): Promise<Bundle
     offerIsActive(locale),
   ])
   return docs.map((doc) => toBundleView(doc, offerActive, locale))
+}
+
+/** Current counts by product and weight. Weights that are not counted are left out. */
+export async function getStockLevels(productIds: number[]): Promise<Map<string, number>> {
+  const levels = new Map<string, number>()
+  if (productIds.length === 0) return levels
+  const payload = await client()
+  const { docs } = await payload.find({
+    collection: 'products',
+    where: { id: { in: productIds } },
+    select: { variants: true },
+    depth: 0,
+    pagination: false,
+  })
+  for (const { id, variants } of docs) {
+    for (const { grams, stock } of variants) {
+      if (typeof stock === 'number') levels.set(unitKey({ product: id, grams }), stock)
+    }
+  }
+  return levels
 }
 
 export const getProduct = cache(

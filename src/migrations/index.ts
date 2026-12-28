@@ -5,6 +5,7 @@ import * as migration_20261228_063724_product_details from './20261228_063724_pr
 import * as migration_20261228_073932_hero_slides from './20261228_073932_hero_slides';
 import * as migration_20261228_092812_orders from './20261228_092812_orders';
 import * as migration_20261228_102307_order_item_photos from './20261228_102307_order_item_photos';
+import * as migration_20261228_112501_inventory_and_tracking from './20261228_112501_inventory_and_tracking';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261228_102307_order_item_photos.up,
     down: migration_20261228_102307_order_item_photos.down,
-    name: '20261228_102307_order_item_photos'
+    name: '20261228_102307_order_item_photos',
+  },
+  {
+    up: migration_20261228_112501_inventory_and_tracking.up,
+    down: migration_20261228_112501_inventory_and_tracking.down,
+    name: '20261228_112501_inventory_and_tracking'
   },
 ];

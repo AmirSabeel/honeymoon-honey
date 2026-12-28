@@ -51,6 +51,7 @@ export async function Header({ locale }: { locale: Locale }) {
   const more = [
     { href: '/#story', label: footer('story') },
     { href: '/#company-gifts', label: footer('companyGifts') },
+    { href: '/track', label: footer('trackOrder') },
     { href: '/#how-to-order', label: footer('howToOrder') },
     { href: '/#questions', label: footer('questions') },
   ]

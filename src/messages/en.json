@@ -103,7 +103,11 @@
     "whatsappNote": "WhatsApp opens with your order written out. Press send, and we reply to confirm it.",
     "items": "{count, plural, one {# item} other {# items}}",
     "summary": "Order summary",
-    "delivery": "Delivery"
+    "delivery": "Delivery",
+    "email": "Email (optional)",
+    "emailError": "Enter a valid email, or leave it empty.",
+    "track": "Track your order",
+    "limited": "We have fewer of some items than you chose, so we lowered the quantity."
   },
   "footer": {
     "shop": "Shop",
@@ -121,7 +125,8 @@
     "instagram": "Instagram",
     "chatShort": "Chat with us",
     "chat": "Chat with us on WhatsApp",
-    "tagline": "Honey for <em>every table.</em>"
+    "tagline": "Honey for <em>every table.</em>",
+    "trackOrder": "Track your order"
   },
   "notFound": {
     "title": "Page not found",
@@ -135,5 +140,26 @@
   "carousel": {
     "previous": "Previous",
     "next": "Next"
+  },
+  "track": {
+    "title": "Track your order",
+    "text": "Enter your order number and the phone number you ordered with. The number starts with HM and is in your WhatsApp order message.",
+    "number": "Order number",
+    "phone": "Phone number",
+    "submit": "Find my order",
+    "searching": "Looking for it…",
+    "total": "Total",
+    "others": "Your other orders",
+    "waiting": "We will confirm this order with you on WhatsApp.",
+    "invalid": "Enter an order number like HM-1001 and a valid phone number.",
+    "missing": "No order matches that number and phone. Check both and try again.",
+    "busy": "Too many tries. Wait 10 minutes and try again.",
+    "failed": "Something went wrong. Please try again.",
+    "steps": {
+      "new": "Received",
+      "confirmed": "Confirmed",
+      "delivered": "Delivered",
+      "cancelled": "This order was cancelled."
+    }
   }
 }

@@ -270,6 +270,7 @@ Last updated: [Add: date]`,
 ## What we save
 When you press Order on WhatsApp, this website saves:
 - Your name and phone number
+- Your email address, if you give one
 - Your note, if you write one
 - The items, prices and total
 - The language you used
@@ -311,6 +312,7 @@ Last updated: [Add: date]`,
 ## ما الذي نحفظه
 عند الضغط على زر الطلب عبر واتساب، يحفظ هذا الموقع:
 - اسمك ورقم هاتفك
+- بريدك الإلكتروني إن أدخلته
 - ملاحظتك إن كتبتها
 - المنتجات والأسعار والإجمالي
 - اللغة التي استخدمتها

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { settings } from '@/seed/content'
-import { buildOrderMessage, customerWhatsappUrl, whatsappUrl, type OrderDetails } from '@/lib/whatsapp'
+import { orderUpdateLinks } from '@/lib/order-updates'
+import { buildOrderMessage, whatsappUrl, type OrderDetails } from '@/lib/whatsapp'
 
 const order: OrderDetails = {
   lines: [
@@ -69,11 +70,29 @@ it('encodes the message in the WhatsApp link', () => {
   )
 })
 
-it('adds the Qatar code to a local customer number only', () => {
-  const link = (phone: string) =>
-    customerWhatsappUrl({ name: 'Aisha', phone, number: 'HM-1042', language: 'en' })
-  expect(link('55551234')).toContain('wa.me/97455551234?')
-  expect(link('+97455551234')).toContain('wa.me/97455551234?')
-  expect(link('00919605000000')).toContain('wa.me/919605000000?')
-  expect(decodeURIComponent(link('55551234'))).toContain('Hello Aisha')
+describe('orderUpdateLinks', () => {
+  const customer = { name: 'Aisha', phone: '55551234', number: 'HM-1042', language: 'en' } as const
+  const site = 'https://example.com'
+
+  it('adds the Qatar code to a local customer number only', () => {
+    const link = (phone: string) => orderUpdateLinks({ ...customer, phone }, 'new', site).whatsapp
+    expect(link('55551234')).toContain('wa.me/97455551234?')
+    expect(link('+97455551234')).toContain('wa.me/97455551234?')
+    expect(link('00919605000000')).toContain('wa.me/919605000000?')
+  })
+
+  it('says what happened, with a tracking link on confirmation', () => {
+    const text = (status: 'confirmed' | 'cancelled') =>
+      new URL(orderUpdateLinks(customer, status, site).whatsapp).searchParams.get('text')
+    expect(text('confirmed')).toContain('HM-1042 is confirmed')
+    expect(text('confirmed')).toContain('https://example.com/en/track?order=HM-1042')
+    expect(text('cancelled')).toContain('was cancelled')
+  })
+
+  it('offers email only when the customer gave one', () => {
+    expect(orderUpdateLinks(customer, 'delivered', site).email).toBeUndefined()
+    expect(
+      orderUpdateLinks({ ...customer, email: 'a@example.com' }, 'delivered', site).email,
+    ).toMatch(/^mailto:a%40example\.com\?subject=/)
+  })
 })

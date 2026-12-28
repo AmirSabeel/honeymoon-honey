@@ -1,9 +1,10 @@
 import type { CollectionConfig, Field, FieldAccess } from 'payload'
 
 import { isLoggedIn, isOwner } from '@/access'
-import { ORDER_STATUSES } from '@/lib/order-status'
+import { moveOrderStock, refreshShopAfterStockMove } from '@/hooks/order-stock'
+import { ORDER_SOURCES, ORDER_STATUSES } from '@/lib/order-status'
 
-/** What the customer sent is a record. Only the checkout writes it, and nobody edits it. */
+/** What was ordered is a record. The checkout or the New order page writes it, and nobody edits it. */
 const locked: { create: FieldAccess; update: FieldAccess } = {
   create: () => false,
   update: () => false,
@@ -40,9 +41,10 @@ export const Orders: CollectionConfig = {
   defaultSort: '-createdAt',
   admin: {
     useAsTitle: 'number',
-    defaultColumns: ['number', 'status', 'name', 'phone', 'total', 'createdAt'],
+    defaultColumns: ['number', 'status', 'name', 'phone', 'total', 'source', 'createdAt'],
     listSearchableFields: ['number', 'name', 'phone'],
     hideAPIURL: true,
+    components: { beforeListTable: ['@/components/admin/NewOrderLink#NewOrderLink'] },
     group: { en: 'Sales', ar: 'المبيعات' },
     description: {
       en: 'An order is saved when the customer opens WhatsApp. "New" means it is not confirmed yet, and the customer may not have pressed send.',
@@ -51,6 +53,7 @@ export const Orders: CollectionConfig = {
   },
   access: { read: isLoggedIn, create: () => false, update: isLoggedIn, delete: isOwner },
   disableDuplicate: true,
+  hooks: { beforeChange: [moveOrderStock], afterChange: [refreshShopAfterStockMove] },
   fields: [
     {
       name: 'summary',
@@ -108,6 +111,22 @@ export const Orders: CollectionConfig = {
       admin: inSummary,
     },
     {
+      name: 'email',
+      type: 'email',
+      label: { en: 'Email', ar: 'البريد الإلكتروني' },
+      access: locked,
+      admin: inSummary,
+    },
+    {
+      name: 'source',
+      type: 'select',
+      label: { en: 'Ordered through', ar: 'مصدر الطلب' },
+      defaultValue: 'website',
+      options: ORDER_SOURCES.map((source) => ({ ...source })),
+      access: locked,
+      admin: inSummary,
+    },
+    {
       name: 'note',
       type: 'textarea',
       label: { en: 'Customer note', ar: 'ملاحظة العميل' },
@@ -150,6 +169,28 @@ export const Orders: CollectionConfig = {
       required: true,
       index: true,
       access: { ...locked, read: () => false },
+      admin: { hidden: true },
+    },
+    {
+      // The phone with its country code, so one customer is found however they typed the number.
+      name: 'phoneKey',
+      type: 'text',
+      index: true,
+      access: locked,
+      admin: { hidden: true },
+    },
+    {
+      // The jars this order takes out of stock, with gift boxes opened up.
+      name: 'stockUnits',
+      type: 'json',
+      access: locked,
+      admin: { hidden: true },
+    },
+    {
+      name: 'stockTaken',
+      type: 'checkbox',
+      defaultValue: false,
+      access: locked,
       admin: { hidden: true },
     },
   ],

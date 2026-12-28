@@ -1,15 +1,16 @@
 import type { Payload, UIFieldServerProps } from 'payload'
 
 import { formatPrice } from '@/lib/format'
-import { adminLocale } from '@/lib/order-status'
-import { customerWhatsappUrl } from '@/lib/whatsapp'
+import { adminLocale, ORDER_SOURCES, ORDER_STATUSES, type OrderStatus } from '@/lib/order-status'
+import { orderUpdateLinks } from '@/lib/order-updates'
+import { siteUrl } from '@/lib/seo'
 import type { Order } from '@/payload-types'
 
-import { OrderActions } from './OrderActions'
+import { OrderActions, type UpdateLinks } from './OrderActions'
 
 const LABELS = {
-  en: { customer: 'Customer', phone: 'Phone', language: 'Language', note: 'Customer note', item: 'Item', quantity: 'Quantity', price: 'Unit price', total: 'Total' },
-  ar: { customer: 'العميل', phone: 'الهاتف', language: 'اللغة', note: 'ملاحظة العميل', item: 'المنتج', quantity: 'الكمية', price: 'سعر الوحدة', total: 'الإجمالي' },
+  en: { customer: 'Customer', phone: 'Phone', email: 'Email', source: 'Ordered through', language: 'Language', note: 'Customer note', item: 'Item', quantity: 'Quantity', price: 'Unit price', total: 'Total' },
+  ar: { customer: 'العميل', phone: 'الهاتف', email: 'البريد الإلكتروني', source: 'مصدر الطلب', language: 'اللغة', note: 'ملاحظة العميل', item: 'المنتج', quantity: 'الكمية', price: 'سعر الوحدة', total: 'الإجمالي' },
 }
 
 const LANGUAGES = { en: 'English', ar: 'العربية' }
@@ -37,9 +38,14 @@ export async function OrderSummary({ data, i18n, payload }: UIFieldServerProps) 
   const thumbnails = await findThumbnails(payload, order)
   const thumbnailOf = (photo: NonNullable<Order['items']>[number]['photo']) =>
     photo ? thumbnails.get(typeof photo === 'object' ? photo.id : photo) : undefined
+  // One set of links per status, so the message is right as soon as the status is saved.
+  const updates = Object.fromEntries(
+    ORDER_STATUSES.map(({ value }) => [value, orderUpdateLinks(order, value, siteUrl)]),
+  ) as Record<OrderStatus, UpdateLinks>
+  const source = ORDER_SOURCES.find(({ value }) => value === order.source)
   return (
     <div className="hm-order">
-      <OrderActions whatsapp={customerWhatsappUrl(order)} />
+      <OrderActions updates={updates} />
 
       <dl className="hm-facts">
         <div>
@@ -60,6 +66,20 @@ export async function OrderSummary({ data, i18n, payload }: UIFieldServerProps) 
           <dt>{labels.language}</dt>
           <dd>{LANGUAGES[order.language]}</dd>
         </div>
+        {order.email && (
+          <div>
+            <dt>{labels.email}</dt>
+            <dd>
+              <bdi>{order.email}</bdi>
+            </dd>
+          </div>
+        )}
+        {source && (
+          <div>
+            <dt>{labels.source}</dt>
+            <dd>{source.label[locale]}</dd>
+          </div>
+        )}
         {order.note && (
           <div className="hm-facts__wide">
             <dt>{labels.note}</dt>

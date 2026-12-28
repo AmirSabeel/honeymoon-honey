@@ -41,7 +41,7 @@ export function Bag({ deliveryNote }: { deliveryNote?: string | null }) {
         lines,
         locale,
         expectedTotal: priced.total,
-        customer: { name: field('name'), phone: field('phone'), note: field('note') },
+        customer: { name: field('name'), phone: field('phone'), email: field('email'), note: field('note') },
       })
       if (result.status === 'invalid') {
         setInvalid(result.fields)
@@ -113,6 +113,9 @@ export function Bag({ deliveryNote }: { deliveryNote?: string | null }) {
               <a href={orderUrl} className="text-link self-start">
                 {t('openAgain')}
               </a>
+              <Link href="/track" className="text-link self-start">
+                {t('track')}
+              </Link>
               <button type="button" onClick={cart.clear} className="btn-outline">
                 {t('clear')}
               </button>
@@ -147,6 +150,22 @@ export function Bag({ deliveryNote }: { deliveryNote?: string | null }) {
                 dir="ltr"
                 maxLength={40}
                 required
+                className={`${props.className} rtl:text-end`}
+              />
+            )}
+          </Field>
+          <Field
+            name="email"
+            label={t('email')}
+            error={invalid.includes('email') && t('emailError')}
+          >
+            {(props) => (
+              <input
+                {...props}
+                type="email"
+                autoComplete="email"
+                dir="ltr"
+                maxLength={200}
                 className={`${props.className} rtl:text-end`}
               />
             )}

@@ -4,9 +4,10 @@ import { z } from 'zod'
 
 import type { Locale } from '@/i18n/routing'
 
-import { findBundles, findProducts, type Photo } from './catalog'
+import { findBundles, findProducts, getStockLevels, type Photo } from './catalog'
 import { MAX_LINES, MAX_QUANTITY, lineKey, type CartLine } from './cart-line'
 import type { Price } from './pricing'
+import { takeFromLevels, type StockUnit } from './stock'
 
 export const cartLinesSchema = z
   .array(
@@ -35,6 +36,8 @@ export interface PricedLine {
   price: Price
   quantity: number
   lineTotal: number
+  /** The jars in one of this item. */
+  units: StockUnit[]
 }
 
 export interface PricedCart {
@@ -42,6 +45,8 @@ export interface PricedCart {
   total: number
   /** Keys of lines that no longer exist or are out of stock. */
   unavailable: string[]
+  /** Lines cut down to the number in stock. */
+  limited: { key: string; quantity: number }[]
 }
 
 /** Prices always come from the database. The browser only sends ids and quantities. */
@@ -56,17 +61,23 @@ export async function priceCart(lines: CartLine[], locale: Locale): Promise<Pric
     bundleIds.length ? findBundles(locale, { id: { in: bundleIds } }) : [],
   ])
 
-  const cart: PricedCart = { lines: [], total: 0, unavailable: [] }
+  const levels = await getStockLevels([
+    ...productIds,
+    ...bundles.flatMap((bundle) => bundle.units.map((unit) => unit.product)),
+  ])
+  const cart: PricedCart = { lines: [], total: 0, unavailable: [], limited: [] }
 
   for (const line of lines) {
     const key = lineKey(line)
     const priced = line.type === 'product' ? priceProduct(line) : priceBundle(line)
-    if (!priced) {
+    const quantity = priced ? takeFromLevels(levels, priced.units, line.quantity) : 0
+    if (!priced || quantity === 0) {
       cart.unavailable.push(key)
       continue
     }
-    const lineTotal = priced.price.amount * line.quantity
-    cart.lines.push({ key, ...priced, quantity: line.quantity, lineTotal })
+    const lineTotal = priced.price.amount * quantity
+    if (quantity < line.quantity) cart.limited.push({ key, quantity })
+    cart.lines.push({ key, ...priced, quantity, lineTotal })
     cart.total += lineTotal
   }
   return cart
@@ -81,6 +92,7 @@ export async function priceCart(lines: CartLine[], locale: Locale): Promise<Pric
       href: `/products/${product.slug}`,
       photo: variant.photo ?? product.photos[0],
       price: variant.price,
+      units: [{ product: product.id, grams: variant.grams, quantity: 1 }],
     }
   }
 
@@ -93,6 +105,7 @@ export async function priceCart(lines: CartLine[], locale: Locale): Promise<Pric
       href: `/gift-boxes/${bundle.slug}`,
       photo: bundle.photos[0] ?? bundle.contents[0]?.photo,
       price: bundle.price,
+      units: bundle.units,
     }
   }
 }

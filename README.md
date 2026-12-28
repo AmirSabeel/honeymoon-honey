@@ -30,7 +30,14 @@ bun run dev
 - **Orders** are saved in the admin under Orders, then the bag opens WhatsApp with a written message, using the
   number and template in the admin. A new order is unconfirmed: the customer may not have pressed send.
   If saving fails, WhatsApp still opens and the message has no order number.
-- **Roles**: staff manage the catalog, homepage and order status. Only the owner manages users and order settings, or deletes orders.
+- **Stock** is counted per weight on the Inventory page. Confirming an order takes its jars out, and cancelling or
+  reopening it puts them back. Deleting an order does not, so cancel it first. At 0 the shop shows "Out of stock",
+  also on gift boxes with that weight inside. An empty count means the weight is not counted.
+- **Staff orders** made on the New order page use the same prices, stock, statuses and tracking.
+- **Tracking** (`/en/track`) needs the order number and phone together. Once an order is confirmed, it also shows
+  the customer's other orders.
+- **Order updates** are sent by staff: the order page opens WhatsApp, or their email app, with the message written.
+- **Roles**: staff manage the catalog, stock, homepage and orders. Only the owner manages users and order settings, or deletes orders.
 
 ## Photos
 
@@ -49,6 +56,7 @@ Replace every `[Add: …]` (Arabic: `[أضف: …]`) with your own details befor
 Import and export are on the Products page in the admin. Use one row per weight, and repeat the `slug` for
 each weight of the same product. An import adds and updates products and never deletes them, but it replaces
 the weights of every product in the file. If any row is wrong, nothing is saved.
+A number in `stock_count` replaces the current count, so leave it empty when you only change other columns.
 
 ## Change the content model
 

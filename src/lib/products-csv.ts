@@ -20,6 +20,9 @@ export const CSV_COLUMNS = [
   'featured',
 ] as const
 
+/** Files made before stock was counted do not have this column, so it may be missing. */
+const STOCK_COLUMN = 'stock_count'
+
 const TRUE_VALUES = ['true', 'yes', '1', 'نعم']
 const FALSE_VALUES = ['false', 'no', '0', 'لا']
 
@@ -54,6 +57,11 @@ const rowSchema = z
     weight_in_stock: flag(true),
     in_stock: flag(true),
     featured: flag(false),
+    stock_count: z
+      .string()
+      .default('')
+      .refine((value) => /^\d*$/.test(value), 'must be a whole number, or empty')
+      .transform((value) => (value === '' ? undefined : Number(value))),
   })
   .refine((row) => row.sale_price_qar === null || row.sale_price_qar < row.price_qar, {
     path: ['sale_price_qar'],
@@ -65,6 +73,8 @@ export interface CsvVariant {
   price: number
   salePrice: number | null
   inStock: boolean
+  /** Empty keeps the count the product already has. */
+  stock?: number
 }
 
 export interface CsvProduct {
@@ -101,10 +111,11 @@ export function stringifyProducts(products: CsvProduct[]): string {
       yesNo(variant.inStock),
       yesNo(product.inStock),
       yesNo(product.featured),
+      variant.stock ?? '',
     ]),
   )
   // The BOM makes Excel read Arabic correctly.
-  return stringify(rows, { header: true, columns: [...CSV_COLUMNS], bom: true })
+  return stringify(rows, { header: true, columns: [...CSV_COLUMNS, STOCK_COLUMN], bom: true })
 }
 
 export function parseProducts(csv: string): { products: CsvProduct[]; errors: string[] } {
@@ -145,6 +156,7 @@ export function parseProducts(csv: string): { products: CsvProduct[]; errors: st
       price: data.price_qar,
       salePrice: data.sale_price_qar,
       inStock: data.weight_in_stock,
+      ...(data.stock_count === undefined ? {} : { stock: data.stock_count }),
     }
     const existing = products.get(data.slug)
     if (!existing) {

@@ -38,6 +38,7 @@ export async function Footer({ locale }: { locale: Locale }) {
     {
       title: t('help'),
       links: [
+        { href: '/track', label: t('trackOrder') },
         { href: '/#how-to-order', label: t('howToOrder') },
         { href: '/#questions', label: t('questions') },
         ...pages.map((page) => ({ href: `/info/${page.slug}`, label: page.name })),

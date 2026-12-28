@@ -41,6 +41,7 @@ export const exportProductsCsv: PayloadHandler = async (req) => {
         price: variant.price,
         salePrice: variant.salePrice ?? null,
         inStock: variant.inStock ?? true,
+        ...(typeof variant.stock === 'number' ? { stock: variant.stock } : {}),
       })),
     }
   })
@@ -74,7 +75,11 @@ async function upsertProduct(req: PayloadRequest, product: CsvProduct, category:
     // Match weights on grams so photos and ids (used by saved carts) survive an import.
     variants: product.variants.map((variant) => {
       const current = existing?.variants.find((item) => item.grams === variant.grams)
-      return { ...variant, ...(current ? { id: current.id, photo: current.photo } : {}) }
+      return {
+        ...variant,
+        stock: variant.stock ?? current?.stock,
+        ...(current ? { id: current.id, photo: current.photo } : {}),
+      }
     }),
   }
 

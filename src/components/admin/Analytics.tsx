@@ -15,6 +15,7 @@ import {
 } from '@/lib/analytics'
 import { formatPrice, formatWeight } from '@/lib/format'
 import { adminLocale, ORDER_STATUSES } from '@/lib/order-status'
+import { isAvailable } from '@/lib/stock'
 
 import { ColumnChart } from './ColumnChart'
 
@@ -186,7 +187,7 @@ export async function Analytics({ payload, user, i18n, searchParams }: ServerPro
 
   const stock = [
     ...products.docs.flatMap((product) => {
-      const missing = product.variants.filter((variant) => !variant.inStock)
+      const missing = product.variants.filter((variant) => !isAvailable(variant))
       if (product.inStock && missing.length === 0) return []
       const all = !product.inStock || missing.length === product.variants.length
       return {

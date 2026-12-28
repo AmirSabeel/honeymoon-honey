@@ -10,7 +10,7 @@ const sidr: CsvProduct = {
   inStock: true,
   featured: false,
   variants: [
-    { grams: 250, price: 85, salePrice: 75, inStock: true },
+    { grams: 250, price: 85, salePrice: 75, inStock: true, stock: 0 },
     { grams: 500, price: 155.5, salePrice: null, inStock: false },
   ],
 }

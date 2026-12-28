@@ -43,12 +43,24 @@ export default buildConfig({
         Logo: '@/components/admin/Brand#BrandLogo',
         Icon: '@/components/admin/Brand#BrandIcon',
       },
-      beforeNavLinks: ['@/components/admin/Brand#NavBrand'],
+      beforeNavLinks: ['@/components/admin/Brand#NavBrand', '@/components/admin/NavLinks#NavLinks'],
       afterNavLinks: ['@/components/admin/Brand#ShopLink'],
       beforeDashboard: [
         '@/components/admin/OrdersOverview#OrdersOverview',
         '@/components/admin/Analytics#Analytics',
       ],
+      views: {
+        inventory: {
+          Component: '@/components/admin/InventoryView#InventoryView',
+          path: '/inventory',
+          meta: { title: 'Inventory' },
+        },
+        newOrder: {
+          Component: '@/components/admin/NewOrderView#NewOrderView',
+          path: '/new-order',
+          meta: { title: 'New order' },
+        },
+      },
     },
   },
   collections: [Orders, Products, Bundles, Categories, Pages, Media, Users],

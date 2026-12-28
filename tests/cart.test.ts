@@ -36,7 +36,8 @@ describe('cart lines', () => {
 })
 
 describe('customer details', () => {
-  const parse = (name: string, phone: string) => customerSchema.safeParse({ name, phone, note: '' })
+  const parse = (name: string, phone: string, email = '') =>
+    customerSchema.safeParse({ name, phone, email, note: '' })
 
   it('accepts Arabic digits, spaces and a country code', () => {
     expect(parse('عائشة', '٥٥٥٥ ١٢٣٤').data?.phone).toBe('55551234')
@@ -46,6 +47,11 @@ describe('customer details', () => {
   it('rejects short phone numbers and empty names', () => {
     expect(parse('Aisha', '1234').success).toBe(false)
     expect(parse('  ', '55551234').success).toBe(false)
+  })
+
+  it('takes an empty or a valid email', () => {
+    expect(parse('Aisha', '55551234', ' a@example.com ').data?.email).toBe('a@example.com')
+    expect(parse('Aisha', '55551234', 'aisha@').success).toBe(false)
   })
 
   it('keeps names on one line', () => {
